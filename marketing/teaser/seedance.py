@@ -32,7 +32,7 @@ def call(method, url, body=None):
 
 def run(shot):
     args = {"prompt": shot["prompt"], "image_url": data_uri(shot["start"]), "resolution": RES,
-            "duration": shot.get("duration", "5"), "aspect_ratio": "16:9", "generate_audio": False}
+            "duration": shot.get("duration", "5"), "aspect_ratio": shot.get("aspect", "16:9"), "generate_audio": False}
     if shot.get("end"):
         args["end_image_url"] = data_uri(shot["end"])
     try:
@@ -61,7 +61,7 @@ def main():
     if not KEY:
         sys.exit("FAL_KEY is not set. Run ./run.sh, which asks for it.")
     OUT.mkdir(exist_ok=True)
-    shots = json.loads((HERE / "shots.json").read_text())
+    shots = json.loads((HERE / os.environ.get("SHOTS", "shots.json")).read_text())
     if sys.argv[1:]:
         shots = [s for s in shots if any(s["id"].startswith(p) for p in sys.argv[1:])]
     secs = sum(int(s.get("duration", 5)) for s in shots)

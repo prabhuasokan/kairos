@@ -1,0 +1,38 @@
+[
+  {
+    "id": "v01_icon_ignite",
+    "start": "frames/v/icon.jpg",
+    "duration": "5",
+    "prompt": "Cinematic slow vertical push-in toward a glowing golden crescent hanging in a deep twilight sky inside a rounded glass tile. The sun flare on the crescent's rim swells and blooms with soft anamorphic light streaks, tiny stars twinkle, violet and peach clouds drift slowly. Dreamlike, painterly, smooth steady camera. No text, no people.",
+    "aspect": "9:16"
+  },
+  {
+    "id": "v02_nyc_rain_clears",
+    "start": "frames/v/nyc_rain.jpg",
+    "duration": "6",
+    "prompt": "Autumn rain over Washington Square slowly eases and stops. The grey clouds part and warm sunlight breaks through, spilling across the wet stone arch and the orange trees. Puddles shimmer, the last drops fall from the leaves, the air turns clear and bright. Gentle slow push-in. Oil-painting style, cinematic light. No text.",
+    "aspect": "9:16"
+  },
+  {
+    "id": "v03_nyc_to_sd_whip",
+    "start": "frames/v/nyc_clear.jpg",
+    "end": "frames/v/sd_cove.jpg",
+    "duration": "4",
+    "prompt": "Fast cinematic whip pan west: the sunny autumn New York street smears with motion blur and resolves into a sun-drenched Pacific coast with a sparkling deep-blue ocean, golden cliffs and palm trees under a clear blue sky. Painterly, energetic but smooth. No text.",
+    "aspect": "9:16"
+  },
+  {
+    "id": "v04_sd_cove",
+    "start": "frames/v/sd_cove.jpg",
+    "duration": "5",
+    "prompt": "Bright sunny morning at La Jolla Cove in San Diego: clear turquoise and deep-blue water laps against golden rocks and tide pools, sunlight sparkles on the waves, palm trees sway against a clean blue sky. Slow lateral camera drift. Painterly, luminous, cinematic. No text, no people.",
+    "aspect": "9:16"
+  },
+  {
+    "id": "v05_sd_bluffs",
+    "start": "frames/v/sd_bluffs.jpg",
+    "duration": "5",
+    "prompt": "Sunlit Torrey Pines bluffs above a deep blue Pacific Ocean in San Diego. Waves roll in and break into white foam, the sun glints on the water, a soft breeze moves the pine branches, bright blue sky with a few white clouds. Slow forward aerial glide. Painterly, luminous, cinematic. No text, no people.",
+    "aspect": "9:16"
+  }
+]
