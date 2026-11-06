@@ -1,0 +1,37 @@
+{
+  "id": "manhattan",
+  "cityName": "Manhattan, New York City",
+  "regions": [
+    { "lat": 40.7120, "lon": -74.0100, "radiusKm": 1.8 },
+    { "lat": 40.7400, "lon": -73.9950, "radiusKm": 2.8 },
+    { "lat": 40.7730, "lon": -73.9710, "radiusKm": 3.0 },
+    { "lat": 40.8050, "lon": -73.9520, "radiusKm": 2.4 },
+    { "lat": 40.8280, "lon": -73.9470, "radiusKm": 1.6 },
+    { "lat": 40.8500, "lon": -73.9420, "radiusKm": 1.6 },
+    { "lat": 40.8680, "lon": -73.9230, "radiusKm": 1.2 }
+  ],
+  "fallbacks": ["nyc"],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain", "snow", "storm"],
+  "skyOnlyInSeasons": { "snow": ["winter"] },
+
+  "seasons": {
+    "winter": "Winter in Manhattan: bare branches, steam rising from the streets, a cold palette of slate, ice blue and soft grey.",
+    "spring": "Spring in Manhattan: fresh pale-green leaves and blossoming trees along the avenues and in the parks.",
+    "summer": "Summer in Manhattan: full deep-green trees, heat haze between the towers, humid golden light.",
+    "autumn": "Autumn in Manhattan: trees in amber, rust and gold, leaves on the sidewalks."
+  },
+
+  "avoidExtra": "the Empire State Building or Chrysler Building as the main subject.",
+
+  "vantages": [
+    "a path in Central Park with old iron lampposts and Upper West Side towers beyond",
+    "a West Village street of brick townhouses, stoops and street trees",
+    "the High Line elevated park winding between buildings",
+    "a Midtown avenue canyon of towers seen from street level",
+    "Washington Square Park's arch and trees seen from the edge of the park",
+    "the Central Park Reservoir with the skyline reflected in the water",
+    "a quiet Upper East Side side street of limestone townhouses",
+    "the Hudson River Park esplanade at the island's western edge"
+  ]
+}

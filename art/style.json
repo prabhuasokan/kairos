@@ -1,0 +1,32 @@
+{
+  "template": "A hand-painted artwork of {vantage}, {cityName}. {season} {time} {sky}\n\nTime of day is the most important rule and overrides everything above: {time}\n\nGeography: keep it true to the real place. Show only what is actually visible from this spot; do not add an ocean, mountains, bridges or skylines that are not really there.\n\nStyle: {style}\n\nComposition: {composition}\n\nAvoid: {avoid}",
+
+  "style": "impressionist oil and gouache painting with visible, confident brush strokes and soft edges; a rich but harmonious palette; strong atmospheric perspective; quiet, contemplative mood, like a contemporary landscape painting. Consistent across the series: same painterly hand, same level of detail, same canvas texture.",
+
+  "composition": "tall vertical 2:3 frame. The main subject and all fine detail sit in the middle band, between 25% and 60% from the top. The top quarter is mostly open sky. The bottom 40% must be calm and nearly empty: a broad, simple, darker foreground such as water, an open street, a path, a lawn, sand, or deep shadow, with no buildings, windows, people or busy detail, because large white text will sit over it.",
+
+  "avoid": "text, lettering, street signs, logos, brand names, billboards, watermarks, signatures, borders or frames, faces or close-up people, cars in sharp focus, photorealism, 3D-render look, harsh black outlines.",
+
+  "times": {
+    "dawn": "Early dawn: cool blue light just warming at the horizon, a few windows still lit.",
+    "day": "Daytime: even daylight.",
+    "dusk": "Dusk: the last warm light low in the sky, long shadows, windows and streetlights coming on.",
+    "night": "Full night, at least two hours after sunset: a dark navy-to-black sky with no sunset glow and no daylight anywhere, the scene lit only by streetlights, lit windows, the moon or city glow, with soft reflections."
+  },
+
+  "skies": {
+    "clear": "A clear sky, crisp air and clean light.",
+    "partlyCloudy": "Scattered soft clouds drifting across, patches of light and shadow.",
+    "cloudy": "A low, heavy overcast with flat, diffused light and muted colors.",
+    "fog": "Thick fog: distant shapes dissolve into soft grey layers and only nearby things are distinct. The fog must be clearly visible and dominant.",
+    "rain": "Steady rain: wet reflective surfaces, a streaked atmosphere, puddles catching light.",
+    "snow": "Falling snow: a soft white blanket on ledges, branches and streets, everything hushed.",
+    "storm": "A dramatic thunderstorm: dark bruised clouds, wind-driven rain, a distant glow of lightning."
+  },
+
+  "image": {
+    "size": "1024x1536",
+    "quality": "high",
+    "heicQuality": 70
+  }
+}

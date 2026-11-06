@@ -1,0 +1,30 @@
+{
+  "id": "sandiego",
+  "cityName": "greater San Diego, California",
+  "regions": [{ "lat": 32.7500, "lon": -117.1000, "radiusKm": 45 }],
+  "fallbacks": ["lajolla"],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain"],
+  "skyOverrides": {
+    "fog": "Morning fog filling the canyons and valleys, hilltops and towers rising out of it into soft light. The fog must be clearly visible.",
+    "rain": "A rare Southern California rain: wet streets and palms, glistening light, dramatic clouds over the hills."
+  },
+
+  "seasons": {
+    "winter": "Winter in San Diego, the rainy season: green hills and canyons, crisp clean air, mild sun between storms.",
+    "spring": "Spring in San Diego: wildflowers in the canyons, fresh green hills, jacaranda trees about to bloom.",
+    "summer": "Summer in San Diego: warm, dry, sunny inland, golden hills, bright hazy light.",
+    "autumn": "Autumn in San Diego: hot, dry Santa Ana days, sun-bleached golden hills and chaparral, palms and eucalyptus, almost no fall color."
+  },
+
+  "vantages": [
+    "the downtown San Diego skyline across the bay from Coronado",
+    "the Spanish-revival towers and gardens of Balboa Park, inland among trees and hills (no ocean in view)",
+    "the sweeping curve of the Coronado Bridge over the bay",
+    "Mission Bay's calm water with palms along the shore",
+    "a canyon trail through chaparral with city rooftops on the ridges",
+    "the adobe buildings and gardens of Old Town",
+    "a palm-lined residential street in North Park with Craftsman bungalows",
+    "Cowles Mountain's rocky summit looking out over the hills and valleys"
+  ]
+}

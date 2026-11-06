@@ -1,0 +1,29 @@
+{
+  "id": "nyc",
+  "cityName": "greater New York City (Brooklyn, Queens and the waterfront)",
+  "regions": [{ "lat": 40.7000, "lon": -73.9500, "radiusKm": 40 }],
+  "fallbacks": ["manhattan"],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain", "snow", "storm"],
+  "skyOnlyInSeasons": { "snow": ["winter"] },
+
+  "seasons": {
+    "winter": "Winter: bare branches, a cold palette of slate, ice blue and soft grey.",
+    "spring": "Spring: fresh pale-green leaves and soft blossoms on the street trees.",
+    "summer": "Summer: full deep-green trees and a faint humid haze over the water.",
+    "autumn": "Autumn: trees in amber, rust and gold, leaves on the ground."
+  },
+
+  "avoidExtra": "the Empire State Building or Chrysler Building as the main subject.",
+
+  "vantages": [
+    "a Brooklyn brownstone street lined with stoops and street trees",
+    "the Brooklyn Bridge Park waterfront with the Manhattan skyline across the river",
+    "the long meadow and tree line of Prospect Park",
+    "an elevated subway track curving above a Queens street",
+    "Brooklyn rooftops with old wooden water towers, Manhattan towers in the distance",
+    "the cobblestone streets and old warehouses of DUMBO under the bridges",
+    "the Manhattan skyline seen across the Hudson from the New Jersey waterfront",
+    "New York Harbor seen from a ferry, the city across the water"
+  ]
+}

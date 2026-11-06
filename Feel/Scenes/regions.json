@@ -1,0 +1,106 @@
+[
+  {
+    "id": "bayarea",
+    "regions": [
+      {
+        "lat": 37.4,
+        "lon": -122.08,
+        "radiusKm": 30
+      }
+    ],
+    "fallbacks": []
+  },
+  {
+    "id": "lajolla",
+    "regions": [
+      {
+        "lat": 32.845,
+        "lon": -117.265,
+        "radiusKm": 6
+      }
+    ],
+    "fallbacks": [
+      "sandiego"
+    ]
+  },
+  {
+    "id": "manhattan",
+    "regions": [
+      {
+        "lat": 40.712,
+        "lon": -74.01,
+        "radiusKm": 1.8
+      },
+      {
+        "lat": 40.74,
+        "lon": -73.995,
+        "radiusKm": 2.8
+      },
+      {
+        "lat": 40.773,
+        "lon": -73.971,
+        "radiusKm": 3.0
+      },
+      {
+        "lat": 40.805,
+        "lon": -73.952,
+        "radiusKm": 2.4
+      },
+      {
+        "lat": 40.828,
+        "lon": -73.947,
+        "radiusKm": 1.6
+      },
+      {
+        "lat": 40.85,
+        "lon": -73.942,
+        "radiusKm": 1.6
+      },
+      {
+        "lat": 40.868,
+        "lon": -73.923,
+        "radiusKm": 1.2
+      }
+    ],
+    "fallbacks": [
+      "nyc"
+    ]
+  },
+  {
+    "id": "nyc",
+    "regions": [
+      {
+        "lat": 40.7,
+        "lon": -73.95,
+        "radiusKm": 40
+      }
+    ],
+    "fallbacks": [
+      "manhattan"
+    ]
+  },
+  {
+    "id": "sandiego",
+    "regions": [
+      {
+        "lat": 32.75,
+        "lon": -117.1,
+        "radiusKm": 45
+      }
+    ],
+    "fallbacks": [
+      "lajolla"
+    ]
+  },
+  {
+    "id": "sf",
+    "regions": [
+      {
+        "lat": 37.762,
+        "lon": -122.44,
+        "radiusKm": 7.5
+      }
+    ],
+    "fallbacks": []
+  }
+]

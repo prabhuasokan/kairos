@@ -1,0 +1,20 @@
+# Xcode build output
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Regenerable art-pipeline output
+art/.thumbs/
+art/contact-sheet.html
+art/rejected/
+
+# Word-engine review: re-fetch with tools/words/fetch_history.py, rebuild with run.sh
+tools/words/data/
+tools/words/out/
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/

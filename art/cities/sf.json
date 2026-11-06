@@ -1,0 +1,31 @@
+{
+  "id": "sf",
+  "cityName": "San Francisco, California",
+  "regions": [{ "lat": 37.7620, "lon": -122.4400, "radiusKm": 7.5 }],
+  "fallbacks": [],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain"],
+  "skyOverrides": {
+    "fog": "San Francisco's famous fog pouring in from the ocean: thick white banks rolling over the hills and between the houses, towers and bridge cables vanishing into it. The fog must be clearly visible and dominant.",
+    "cloudy": "A low grey sky of high fog over the city, cool and windy, muted colors.",
+    "rain": "Steady winter rain: wet steep streets reflecting light, glistening rooftops, low dramatic clouds over the bay."
+  },
+
+  "seasons": {
+    "winter": "Winter in San Francisco, the rainy season: crisp clear days between storms, green hills, low sun, cool wind.",
+    "spring": "Spring in San Francisco: windy bright days, green parks, the first fog returning in the afternoons.",
+    "summer": "Summer in San Francisco: cold, grey and foggy, fog rushing over Twin Peaks while the bay sparkles in the distance.",
+    "autumn": "Autumn in San Francisco, the city's real summer: warm, clear, golden days, the bay brilliant blue, little fog."
+  },
+
+  "vantages": [
+    "San Francisco seen from Twin Peaks, the city spreading down to the bay",
+    "the Golden Gate strait and the Marin Headlands, fog pouring through",
+    "a row of painted Victorian houses on a steep street, downtown beyond",
+    "a steep street with cable-car tracks climbing a hill toward the bay",
+    "Dolores Park's sloping lawn with the downtown skyline beyond",
+    "Ocean Beach with the long Pacific surf and cypress trees",
+    "the Embarcadero waterfront and the Bay Bridge",
+    "a quiet Sunset District street of pastel houses running toward the ocean"
+  ]
+}

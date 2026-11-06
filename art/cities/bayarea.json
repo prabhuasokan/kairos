@@ -1,0 +1,30 @@
+{
+  "id": "bayarea",
+  "cityName": "the Peninsula and South Bay (Palo Alto, Mountain View, Sunnyvale), California",
+  "regions": [{ "lat": 37.4000, "lon": -122.0800, "radiusKm": 30 }],
+  "fallbacks": [],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain"],
+  "skyOverrides": {
+    "fog": "Fog spilling over the crest of the Santa Cruz Mountains like a slow white waterfall, the valley floor beneath it in soft morning light. The fog must be clearly visible.",
+    "rain": "Steady winter rain: wet tree-lined streets reflecting light, glistening green hills, low dramatic clouds."
+  },
+
+  "seasons": {
+    "winter": "Winter on the Peninsula, the rainy season: hills turned vivid green, wet streets, crisp clear air between storms, no snow.",
+    "spring": "Spring on the Peninsula: green hills fading to gold, wildflowers, orchard blossoms, mild sun.",
+    "summer": "Summer on the Peninsula: warm and sunny, golden dry hills, oak trees, fog visible only on the distant ridge.",
+    "autumn": "Autumn on the Peninsula: warm, clear days, golden-brown hills, a few amber street trees, long golden evenings."
+  },
+
+  "vantages": [
+    "the historic low storefronts and street trees of downtown Sunnyvale",
+    "a tree-lined main street in downtown Palo Alto",
+    "a sandstone arcade and palm-lined oval on a Spanish-revival university campus",
+    "the Baylands marsh trails and still water at the edge of the bay",
+    "the giant old airship hangar rising above the flat bayside at Moffett Field",
+    "the lake and rolling lawns of Shoreline Park in Mountain View",
+    "oak-dotted foothills of the Santa Cruz Mountains above the valley",
+    "an old apricot orchard with the foothills beyond"
+  ]
+}

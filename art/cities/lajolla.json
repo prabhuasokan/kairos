@@ -1,0 +1,31 @@
+{
+  "id": "lajolla",
+  "cityName": "La Jolla on the San Diego coast, California",
+  "regions": [{ "lat": 32.8450, "lon": -117.2650, "radiusKm": 6 }],
+  "fallbacks": ["sandiego"],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain"],
+  "skyOverrides": {
+    "fog": "A thick grey marine layer: dense coastal fog swallowing the cliffs and the horizon, the ocean fading into grey, everything soft, cool and damp. The fog must be clearly visible and dominant.",
+    "cloudy": "A low grey marine-layer overcast: flat silver light over the ocean, the sea and sky nearly the same grey.",
+    "rain": "A rare coastal rain: wet sandstone and glistening coastal sage, dramatic clouds over a churning ocean."
+  },
+
+  "seasons": {
+    "winter": "Winter on the La Jolla coast: cool ocean air, big winter swells, green coastal bluffs, crisp light, low sun.",
+    "spring": "Spring on the La Jolla coast: wildflowers on the bluffs, frequent misty marine-layer mornings.",
+    "summer": "Summer on the La Jolla coast: 'June Gloom' grey mornings that burn off to bright, cool, breezy beach afternoons.",
+    "autumn": "Autumn on the La Jolla coast: the clearest, warmest season by the sea, glassy water, golden coastal grasses."
+  },
+
+  "vantages": [
+    "the sandstone cliffs and sea caves of La Jolla Cove with the Pacific beyond",
+    "Windansea Beach with its palm-thatched shack and rocky reef",
+    "the Torrey Pines bluffs and twisted pines high above the ocean",
+    "the Scripps Pier stretching out over the surf",
+    "the Children's Pool seawall with sea lions on the sand",
+    "a quiet La Jolla street of palms and Spanish-style houses sloping down to the sea",
+    "the coastal walkway above Shell Beach with tide pools below",
+    "the curve of La Jolla Shores beach with the cliffs beyond"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "generic",
+  "cityName": "an unnamed, timeless place",
+  "regions": [],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain", "snow", "storm"],
+  "skyOnlyInSeasons": { "snow": ["winter"] },
+
+  "seasons": {
+    "winter": "Winter: bare branches, a cold palette of slate, ice blue and soft grey.",
+    "spring": "Spring: fresh pale-green leaves and soft blossoms.",
+    "summer": "Summer: full deep-green trees and a faint warm haze.",
+    "autumn": "Autumn: trees in amber, rust and gold, leaves on the ground."
+  },
+
+  "avoidExtra": "recognizable landmarks or any specific real city.",
+
+  "vantages": [
+    "a quiet small-town street with trees and low houses",
+    "rolling hills and a winding country road",
+    "a lake shore with distant hills",
+    "a park meadow with a tree line",
+    "a coastal headland above a beach",
+    "the rooftops of a mid-sized town with a distant hill",
+    "a riverside path with an old stone bridge",
+    "a suburban street of front lawns and big trees"
+  ]
+}
