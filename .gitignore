@@ -18,3 +18,9 @@ tools/words/out/
 
 # Python
 __pycache__/
+
+# Teaser footage and renders (large media)
+marketing/teaser/footage/
+marketing/teaser/shots/
+marketing/teaser/out/
+marketing/teaser/frames/*.full.jpg
