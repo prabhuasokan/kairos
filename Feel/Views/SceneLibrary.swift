@@ -1,4 +1,5 @@
 import UIKit
+import SwiftUI
 
 enum Season: String, CaseIterable {
     case winter, spring, summer, autumn
@@ -129,6 +130,44 @@ enum SceneLibrary {
             }
         }
         return nil
+    }
+
+    // MARK: Dial colors
+
+    private static var colorCache: [String: UIColor] = [:]
+
+    /// One color that carries an hour's mood: its painting's average over the sky and middle band
+    /// (the dark foreground left out), or a color for its light when there's no painting.
+    static func dialColor(for hour: HourSample, latitude: Double, longitude: Double) -> Color {
+        if let s = scene(for: hour, latitude: latitude, longitude: longitude) {
+            if let c = colorCache[s.name] { return Color(uiColor: c) }
+            let c = averageColor(s.image) ?? .gray
+            colorCache[s.name] = c
+            return Color(uiColor: c)
+        }
+        let el = SolarPosition.elevation(at: hour.date, latitude: latitude, longitude: longitude)
+        switch el {
+        case ..<(-6): return Color(red: 0.17, green: 0.2, blue: 0.32)
+        case ..<6: return Color(red: 0.78, green: 0.5, blue: 0.36)
+        default: return hour.cloudCover > 0.7 ? Color(red: 0.6, green: 0.64, blue: 0.7) : Color(red: 0.48, green: 0.65, blue: 0.84)
+        }
+    }
+
+    private static func averageColor(_ image: UIImage) -> UIColor? {
+        guard let cg = image.cgImage else { return nil }
+        let band = CGRect(x: 0, y: 0, width: cg.width, height: Int(Double(cg.height) * 0.6))
+        guard let top = cg.cropping(to: band) else { return nil }
+        var px = [UInt8](repeating: 0, count: 4)
+        guard let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.interpolationQuality = .medium
+        ctx.draw(top, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        // Lift it a touch: averages of paintings come out muddier than the paintings feel.
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        let raw = UIColor(red: CGFloat(px[0]) / 255, green: CGFloat(px[1]) / 255, blue: CGFloat(px[2]) / 255, alpha: 1)
+        raw.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        return UIColor(hue: h, saturation: min(1, s * 1.35), brightness: min(1, b * 1.15), alpha: 1)
     }
 
     private static func image(named n: String) -> UIImage? {

@@ -49,51 +49,44 @@ struct ContentView: View {
     @ViewBuilder
     private func overlay(forecast f: Forecast, hour h: HourSample, felt: FeltWeather) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top) {
-                // Where and when
-                VStack(alignment: .leading, spacing: 2) {
-                    Label(f.place, systemImage: "location.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .labelStyle(.titleAndIcon)
-                    Text(timeLabel(h))
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.8))
-                        .contentTransition(.opacity)
-                }
-                .padding(.top, 8)
-
+            // Where, and help
+            HStack(alignment: .center, spacing: 8) {
+                Label(f.place, systemImage: "location.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .labelStyle(.titleAndIcon)
                 Spacer()
-
-                VStack(alignment: .trailing, spacing: 6) {
-                    HStack(spacing: 8) {
-                        if f.isSample {
-                            Text("Sample data")
-                                .font(.caption2.weight(.medium))
-                                .padding(.horizontal, 10).padding(.vertical, 5)
-                                .glassEffect(.regular, in: .capsule)
-                        }
-                        Button { showHelp = true } label: {
-                            Image(systemName: "questionmark")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(width: 36, height: 36)
-                        }
-                        .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .circle)
-                        .accessibilityLabel("How Kairos works")
-                    }
-                    if let r = model.selectedReading {
-                        temperatureToggle(feelF: r.feelC.fahrenheit)
-                    }
+                if f.isSample {
+                    Text("Sample data")
+                        .font(.caption2.weight(.medium))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .glassEffect(.regular, in: .capsule)
                 }
+                Button { showHelp = true } label: {
+                    Image(systemName: "questionmark")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .circle)
+                .accessibilityLabel("How Kairos works")
             }
 
-            Spacer(minLength: 24)
+            // At a glance: how warm it feels, and the shape of the day
+            HStack(alignment: .center, spacing: 8) {
+                if let r = model.selectedReading {
+                    temperatureToggle(feelF: r.feelC.fahrenheit)
+                }
+                Spacer(minLength: 0)
+                DayDial(hours: f.hours, colors: dialColors(f), latitude: f.latitude, longitude: f.longitude,
+                        selected: $model.selectedIndex, size: 180)
+            }
+            .padding(.top, 6)
+
+            Spacer(minLength: 16)
 
             // How it feels
             FeltPanel(felt: felt, showFacts: $showFacts)
-
-            HourScrubber(hours: f.hours, readings: model.readings, selected: $model.selectedIndex)
-                .padding(.top, 26)
+                .padding(.bottom, 10)
 
             if let a = model.attribution {
                 WeatherAttributionView(attribution: a)
@@ -114,10 +107,10 @@ struct ContentView: View {
     private func temperatureToggle(feelF: Double) -> some View {
         let u = model.units
         return Button { model.toggleUnits() } label: {
-            VStack(alignment: .trailing, spacing: -6) {
+            VStack(alignment: .leading, spacing: -6) {
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text("\(u.degrees(feelF))°")
-                        .font(.system(size: 64, weight: .light, design: .serif))
+                        .font(.system(size: 76, weight: .light, design: .serif))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(u.degrees(feelF))))
                     Text(u.symbol)
@@ -128,9 +121,9 @@ struct ContentView: View {
                 Text("feels")
                     .font(.system(.subheadline, design: .serif).italic())
                     .opacity(0.8)
-                    .padding(.trailing, 2)
+                    .padding(.leading, 4)
             }
-            .foregroundStyle(.white.opacity(0.68))
+            .foregroundStyle(.white.opacity(0.88))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -138,6 +131,11 @@ struct ContentView: View {
         .sensoryFeedback(.selection, trigger: u)
         .accessibilityLabel("Feels \(u.degrees(feelF)) degrees \(u == .imperial ? "Fahrenheit" : "Celsius")")
         .accessibilityHint("Switches to \(u == .imperial ? "Celsius" : "Fahrenheit")")
+    }
+
+    /// One color per hour for the dial, taken from the painting each hour shows.
+    private func dialColors(_ f: Forecast) -> [Color] {
+        f.hours.prefix(24).map { SceneLibrary.dialColor(for: $0, latitude: f.latitude, longitude: f.longitude) }
     }
 
     private func timeLabel(_ h: HourSample) -> String {
