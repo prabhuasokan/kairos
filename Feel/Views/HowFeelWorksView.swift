@@ -1,8 +1,11 @@
 import SwiftUI
+import WeatherKit
 
 /// The explainer behind the ? button. Every word and scale here is read from FeltLexicon,
 /// so this page always matches what the app actually says.
 struct HowFeelWorksView: View {
+    /// Present when the forecast is live from Apple Weather.
+    var attribution: WeatherAttribution? = nil
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -217,6 +220,10 @@ struct HowFeelWorksView: View {
             Text("Steadman's apparent temperature  ·  NWS wind chill  ·  the dew-point comfort scale  ·  the Beaufort wind scale  ·  the Kasten–Czeplak cloud model for sunlight  ·  forecasts from Apple Weather")
                 .font(.footnote).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            if let attribution {
+                WeatherAttributionView(attribution: attribution, height: 14)
+                    .padding(.top, 6)
+            }
         }
     }
 

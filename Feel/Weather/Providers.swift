@@ -11,6 +11,12 @@ protocol ForecastProvider {
 /// Needs the WeatherKit capability (Apple Developer Program). Until then this throws and
 /// the app falls back to `SampleProvider`.
 struct WeatherKitProvider: ForecastProvider {
+    /// Apple requires showing the Apple Weather mark and a link to its legal/data-sources page
+    /// wherever WeatherKit data appears. Both come from the service, never hard-coded.
+    static func attribution() async -> WeatherAttribution? {
+        try? await WeatherService.shared.attribution
+    }
+
     func hours(at location: CLLocation) async throws -> [HourSample] {
         let hourly = try await WeatherService.shared.weather(for: location, including: .hourly)
         let start = Date().addingTimeInterval(-3600)

@@ -26,7 +26,7 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $showHelp) {
-            HowFeelWorksView()
+            HowFeelWorksView(attribution: model.attribution)
                 .presentationDragIndicator(.visible)
                 .presentationBackground(.thickMaterial)
         }
@@ -94,6 +94,12 @@ struct ContentView: View {
 
             HourScrubber(hours: f.hours, readings: model.readings, selected: $model.selectedIndex)
                 .padding(.top, 26)
+
+            if let a = model.attribution {
+                WeatherAttributionView(attribution: a)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 4)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 8)

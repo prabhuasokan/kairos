@@ -1,11 +1,14 @@
 import Foundation
 import Observation
 import CoreLocation
+import WeatherKit
 
 @MainActor
 @Observable
 final class AppModel {
     private(set) var forecast: Forecast?
+    /// Apple Weather mark + legal link; present only when the forecast is live.
+    private(set) var attribution: WeatherAttribution?
     private(set) var readings: [FeelReading] = []
     var selectedIndex = 0
     private(set) var lastLoaded: Date?
@@ -59,6 +62,8 @@ final class AppModel {
             hours = (try? await sample.hours(at: loc)) ?? []
             isSample = true
         }
+
+        attribution = isSample ? nil : await WeatherKitProvider.attribution()
 
         let f = Forecast(place: await name, latitude: loc.coordinate.latitude,
                          longitude: loc.coordinate.longitude, hours: hours, isSample: isSample)
