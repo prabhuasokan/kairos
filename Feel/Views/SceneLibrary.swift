@@ -3,8 +3,8 @@ import UIKit
 enum Season: String, CaseIterable {
     case winter, spring, summer, autumn
 
-    static func of(_ date: Date, latitude: Double) -> Season {
-        let m = Calendar.current.component(.month, from: date)
+    static func of(_ date: Date, latitude: Double, timeZone: TimeZone = .current) -> Season {
+        let m = Calendar.in(timeZone).component(.month, from: date)
         let north: Season = switch m {
         case 12, 1, 2: .winter
         case 3, 4, 5: .spring
@@ -29,10 +29,10 @@ enum Season: String, CaseIterable {
 enum TimeOfDay: String {
     case dawn, day, dusk, night
 
-    static func of(_ date: Date, elevation: Double) -> TimeOfDay {
+    static func of(_ date: Date, elevation: Double, timeZone: TimeZone = .current) -> TimeOfDay {
         if elevation < -6 { return .night }
         if elevation < 8 {
-            return Calendar.current.component(.hour, from: date) < 12 ? .dawn : .dusk
+            return Calendar.in(timeZone).component(.hour, from: date) < 12 ? .dawn : .dusk
         }
         return .day
     }
@@ -112,10 +112,11 @@ enum SceneLibrary {
         return [city.id] + (city.fallbacks ?? []) + [genericCity]
     }
 
-    static func scene(for hour: HourSample, latitude: Double, longitude: Double) -> (name: String, image: UIImage)? {
+    static func scene(for hour: HourSample, latitude: Double, longitude: Double,
+                      timeZone: TimeZone = .current) -> (name: String, image: UIImage)? {
         let el = SolarPosition.elevation(at: hour.date, latitude: latitude, longitude: longitude)
-        let season = Season.of(hour.date, latitude: latitude)
-        let time = TimeOfDay.of(hour.date, elevation: el)
+        let season = Season.of(hour.date, latitude: latitude, timeZone: timeZone)
+        let time = TimeOfDay.of(hour.date, elevation: el, timeZone: timeZone)
 
         for c in setChain(latitude: latitude, longitude: longitude) {
             // Order matters: sky and light matter more than season.

@@ -149,8 +149,24 @@ enum FeelWords {
 }
 
 extension Date {
+    /// "4 pm" on the given place's clock.
+    func hourLabel(in timeZone: TimeZone) -> String {
+        var style = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .abbreviated))
+        style.timeZone = timeZone
+        return formatted(style).lowercased().replacingOccurrences(of: " ", with: "")
+    }
+
     var hourLabel: String {
         formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))).lowercased()
             .replacingOccurrences(of: " ", with: "")
+    }
+}
+
+extension Calendar {
+    /// The current calendar, set to a place's time zone.
+    static func `in`(_ timeZone: TimeZone) -> Calendar {
+        var c = Calendar.current
+        c.timeZone = timeZone
+        return c
     }
 }

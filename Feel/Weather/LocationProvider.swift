@@ -37,10 +37,12 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    func placeName(for location: CLLocation) async -> String {
+    /// The place's name and its own time zone (so a phone set to New York time still shows
+    /// San Diego's hours correctly when you're in San Diego).
+    func placeAndTimeZone(for location: CLLocation) async -> (name: String, timeZone: TimeZone) {
         guard let request = MKReverseGeocodingRequest(location: location),
-              let item = try? await request.mapItems.first else { return "Here" }
-        return item.addressRepresentations?.cityName ?? item.name ?? "Here"
+              let item = try? await request.mapItems.first else { return ("Here", .current) }
+        return (item.addressRepresentations?.cityName ?? item.name ?? "Here", item.timeZone ?? .current)
     }
 
     private func finish(_ loc: CLLocation) {

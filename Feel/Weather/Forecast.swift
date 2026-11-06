@@ -45,4 +45,8 @@ struct Forecast {
     let hours: [HourSample]
     /// True when this is generated sample data rather than a live forecast.
     let isSample: Bool
+    /// The place's own clock: hours, the dial and "rain from 4 pm" all use it.
+    var timeZone: TimeZone = .current
+    /// True when this is wherever you are, not a place you picked.
+    var isCurrentLocation: Bool = true
 }

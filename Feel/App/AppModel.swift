@@ -31,10 +31,22 @@ final class AppModel {
 
     func toggleUnits() { units = units == .imperial ? .metric : .imperial }
 
+    /// Wherever you are, or a painted place you picked. Remembered across launches.
+    private(set) var placeChoice: PlaceChoice = .load()
+
+    func choose(_ choice: PlaceChoice) {
+        guard choice != placeChoice else { return }
+        placeChoice = choice
+        choice.save()
+        selectedIndex = 0
+        Task { await load() }
+    }
+
     private func describeHours() {
         guard let f = forecast else { felt = []; return }
         felt = f.hours.indices.map {
-            FeltEngine.describe(hours: f.hours, at: $0, latitude: f.latitude, longitude: f.longitude, units: units)
+            FeltEngine.describe(hours: f.hours, at: $0, latitude: f.latitude, longitude: f.longitude,
+                                timeZone: f.timeZone, units: units)
         }
     }
 
@@ -48,8 +60,21 @@ final class AppModel {
     }
 
     func load() async {
-        let loc = await location.current()
-        async let name = location.placeName(for: loc)
+        let choice = placeChoice
+        let loc: CLLocation
+        let name: String
+        let timeZone: TimeZone
+        switch choice {
+        case .current:
+            loc = await location.current()
+            let found = await location.placeAndTimeZone(for: loc)
+            name = found.name
+            timeZone = found.timeZone
+        case .place(let p):
+            loc = p.location
+            name = p.name
+            timeZone = p.timeZone
+        }
 
         var hours: [HourSample]
         var isSample = false
@@ -65,8 +90,12 @@ final class AppModel {
 
         attribution = isSample ? nil : await WeatherKitProvider.attribution()
 
-        let f = Forecast(place: await name, latitude: loc.coordinate.latitude,
-                         longitude: loc.coordinate.longitude, hours: hours, isSample: isSample)
+        // A newer choice may have arrived while this one was loading; let that load win.
+        guard choice == placeChoice else { return }
+
+        let f = Forecast(place: name, latitude: loc.coordinate.latitude,
+                         longitude: loc.coordinate.longitude, hours: hours, isSample: isSample,
+                         timeZone: timeZone, isCurrentLocation: choice.isCurrent)
         forecast = f
         readings = hours.map { FeelCalculator.reading(for: $0, latitude: f.latitude, longitude: f.longitude) }
         describeHours()

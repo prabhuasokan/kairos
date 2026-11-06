@@ -13,8 +13,11 @@ struct DayDial: View {
     let hours: [HourSample]
     let latitude: Double
     let longitude: Double
+    /// The place's clock, so its sunrise sits at its own 6:40 am, not the phone's.
+    var timeZone: TimeZone = .current
     @Binding var selected: Int
     var size: CGFloat = 176
+    private var calendar: Calendar { .in(timeZone) }
 
     private var count: Int { min(24, hours.count) }
     private var outer: CGFloat { size / 2 - 10 }
@@ -92,10 +95,10 @@ struct DayDial: View {
     private var centerLabel: some View {
         let h = hours[safe: selected]
         return VStack(spacing: 0) {
-            Text(selected == 0 ? "Now" : (h?.date.hourLabel ?? ""))
+            Text(selected == 0 ? "Now" : (h?.date.hourLabel(in: timeZone) ?? ""))
                 .font(.system(size: 22, weight: .regular, design: .serif))
                 .contentTransition(.opacity)
-            if let h, selected != 0, !Calendar.current.isDateInToday(h.date) {
+            if let h, selected != 0, !calendar.isDateInToday(h.date) {
                 Text("tomorrow")
                     .font(.system(.caption, design: .serif).italic())
                     .opacity(0.7)
@@ -161,7 +164,7 @@ struct DayDial: View {
     private var nowHourOfDay: Double { hourOfDay(date: Date()) }
 
     private func hourOfDay(date d: Date) -> Double {
-        let c = Calendar.current.dateComponents([.hour, .minute, .second], from: d)
+        let c = calendar.dateComponents([.hour, .minute, .second], from: d)
         return Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60 + Double(c.second ?? 0) / 3600
     }
 
@@ -231,7 +234,7 @@ struct DayDial: View {
 
     private var accessibilityValue: String {
         guard let h = hours[safe: selected] else { return "" }
-        let when = selected == 0 ? "Now" : h.date.hourLabel
+        let when = selected == 0 ? "Now" : h.date.hourLabel(in: timeZone)
         return wet(selected) ? "\(when), rain" : when
     }
 }

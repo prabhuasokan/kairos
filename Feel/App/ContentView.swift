@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @State private var model = AppModel()
     @State private var showHelp = false
+    @State private var showPlaces = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -24,6 +25,12 @@ struct ContentView: View {
                 ProgressView().tint(.white)
             }
         }
+        .sheet(isPresented: $showPlaces) {
+            PlacePicker(choice: model.placeChoice) { model.choose($0) }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(.thickMaterial)
+        }
         .sheet(isPresented: $showHelp) {
             HowFeelWorksView(attribution: model.attribution)
                 .presentationDragIndicator(.visible)
@@ -42,7 +49,7 @@ struct ContentView: View {
 
     private var scene: (name: String, image: UIImage)? {
         guard let f = model.forecast, let h = model.selectedHour else { return nil }
-        return SceneLibrary.scene(for: h, latitude: f.latitude, longitude: f.longitude)
+        return SceneLibrary.scene(for: h, latitude: f.latitude, longitude: f.longitude, timeZone: f.timeZone)
     }
 
     @ViewBuilder
@@ -50,9 +57,21 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Where, and help
             HStack(alignment: .center, spacing: 8) {
-                Label(f.place, systemImage: "location.fill")
+                // Tap the place to switch to another painted city.
+                Button { showPlaces = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: f.isCurrentLocation ? "location.fill" : "mappin.and.ellipse")
+                        Text(f.place)
+                        Image(systemName: "chevron.down")
+                            .font(.caption2.weight(.bold))
+                            .opacity(0.7)
+                    }
                     .font(.subheadline.weight(.semibold))
-                    .labelStyle(.titleAndIcon)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(f.place). Change place")
                 Spacer()
                 if f.isSample {
                     Text("Sample data")
@@ -82,7 +101,7 @@ struct ContentView: View {
                 }
                 HStack {
                     Spacer(minLength: 0)
-                    DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude,
+                    DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude, timeZone: f.timeZone,
                             selected: $model.selectedIndex, size: 222)
                 }
                 .padding(.top, -78)
@@ -146,11 +165,6 @@ struct ContentView: View {
         .accessibilityHint("Switches to \(u == .imperial ? "Celsius" : "Fahrenheit")")
     }
 
-    private func timeLabel(_ h: HourSample) -> String {
-        if model.selectedIndex == 0 { return "Now" }
-        let label = h.date.hourLabel
-        return Calendar.current.isDateInToday(h.date) ? label : "\(label) tomorrow"
-    }
 }
 
 #Preview {
