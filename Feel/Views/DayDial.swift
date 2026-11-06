@@ -2,11 +2,14 @@ import SwiftUI
 
 /// The next 24 hours as a ring. Noon at the top, midnight at the bottom, so the top half is day
 /// and the bottom half is night, and the sun travels around it the way it crosses the sky.
-/// Each slice is tinted with that hour's painting. Drag around it or tap a slice to choose an hour.
+///
+/// Painted like a sun clock: every few minutes of the ring takes the color of the sky at that
+/// moment, from the sun's real angle here (pale day, gold hour, a thin orange line at sunrise
+/// and sunset, then civil, nautical and astronomical twilight into night). So each city, and each
+/// season, gets its own dial. Clouds grey the daytime sky a little and rain darkens it.
+/// Drag around it or tap to choose an hour.
 struct DayDial: View {
     let hours: [HourSample]
-    /// One color per hour, sampled from the painting that hour shows.
-    let colors: [Color]
     let latitude: Double
     let longitude: Double
     @Binding var selected: Int
@@ -18,18 +21,14 @@ struct DayDial: View {
 
     var body: some View {
         ZStack {
+            skyRing
+
+            // Faint hour dividers so the hours still read inside long bands of one color.
             ForEach(0..<count, id: \.self) { i in
-                let on = i == selected
-                Wedge(start: angle(i, -0.5), end: angle(i, 0.5),
-                      inner: inner, outer: on ? outer + 5 : outer)
-                    .fill(colors[safe: i] ?? .gray)
-                    .opacity(on ? 1 : 0.82)
-                    .overlay {
-                        if i == 0 {   // "now" gets a bright edge
-                            Wedge(start: angle(i, -0.5), end: angle(i, 0.5), inner: inner, outer: on ? outer + 5 : outer)
-                                .stroke(.white.opacity(0.95), lineWidth: 1.5)
-                        }
-                    }
+                Capsule().fill(.black.opacity(0.22))
+                    .frame(width: 0.8, height: outer - inner)
+                    .offset(y: -(inner + outer) / 2)
+                    .rotationEffect(angle(i, -0.5))
                 if wet(i) {
                     Circle().fill(Color(red: 0.82, green: 0.9, blue: 1))
                         .frame(width: 3.5, height: 3.5)
@@ -37,12 +36,23 @@ struct DayDial: View {
                 }
             }
 
+            // Sunrise and sunset: the thin orange line where the sky turns.
             ForEach(sunTimes(), id: \.self) { h in
-                Capsule().fill(Color(red: 0.97, green: 0.83, blue: 0.56))
-                    .frame(width: 2, height: outer - inner + 8)
+                Capsule().fill(Color(red: 0.93, green: 0.55, blue: 0.2))
+                    .frame(width: 2, height: outer - inner + 6)
                     .offset(y: -(inner + outer) / 2)
                     .rotationEffect(.degrees(degreesFromTop(hourOfDay: h)))
             }
+
+            // Now: a bright tick reaching past the ring.
+            Capsule().fill(.white)
+                .frame(width: 2, height: outer - inner + 10)
+                .offset(y: -(inner + outer) / 2)
+                .rotationEffect(.degrees(degreesFromTop(hourOfDay: nowHourOfDay)))
+
+            // The chosen hour, outlined and lifted.
+            Wedge(start: angle(selected, -0.5), end: angle(selected, 0.5), inner: inner - 2, outer: outer + 5)
+                .stroke(.white.opacity(0.95), lineWidth: 2)
 
             // Hand toward the chosen hour
             Capsule().fill(.white.opacity(0.4))
@@ -87,12 +97,67 @@ struct DayDial: View {
         .allowsHitTesting(false)
     }
 
+    // MARK: Sky palette
+
+    /// The ring in 5-minute steps, each the color of the sky at that moment.
+    private var skyRing: some View {
+        Canvas { ctx, sz in
+            guard let start = hours.first?.date else { return }
+            let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
+            let stepMinutes = 5.0
+            let steps = Int(24 * 60 / stepMinutes)
+            for s in 0..<steps {
+                let t = start.addingTimeInterval(Double(s) * stepMinutes * 60)
+                let h0 = hourOfDay(date: t)
+                // A hair of overlap so no seams show between steps.
+                let a0 = Angle.degrees(degreesFromTop(hourOfDay: h0) - 90)
+                let a1 = Angle.degrees(degreesFromTop(hourOfDay: h0 + stepMinutes / 60) - 90 + 0.2)
+                var p = Path()
+                p.addArc(center: c, radius: outer, startAngle: a0, endAngle: a1, clockwise: false)
+                p.addArc(center: c, radius: inner, startAngle: a1, endAngle: a0, clockwise: true)
+                p.closeSubpath()
+                let hour = hours[safe: min(count - 1, Int(Double(s) * stepMinutes / 60))]
+                ctx.fill(p, with: .color(skyColor(at: t, hour: hour)))
+            }
+        }
+        .frame(width: size, height: size)
+        .allowsHitTesting(false)
+    }
+
+    /// The sky's color from the sun's angle, the way a sun clock paints it.
+    private func skyColor(at t: Date, hour: HourSample?) -> Color {
+        let el = SolarPosition.elevation(at: t, latitude: latitude, longitude: longitude)
+        var rgb: (r: Double, g: Double, b: Double)
+        if el >= 6 { rgb = (0.69, 0.73, 0.80) }            // day
+        else if el >= 0 { rgb = (0.80, 0.73, 0.47) }       // golden hour
+        else if el >= -0.83 { rgb = (0.85, 0.52, 0.20) }   // the sun on the horizon
+        else if el >= -6 { rgb = (0.43, 0.48, 0.62) }      // civil twilight
+        else if el >= -12 { rgb = (0.22, 0.32, 0.52) }     // nautical twilight
+        else if el >= -18 { rgb = (0.08, 0.11, 0.21) }     // astronomical twilight
+        else { rgb = (0.03, 0.035, 0.06) }                 // night
+
+        if let h = hour {
+            // Overcast greys the lit sky; rain and snow darken it.
+            let lit = min(1, max(0, (el + 6) / 12))
+            let k = h.cloudCover * 0.55 * lit
+            rgb = (rgb.r + (0.56 - rgb.r) * k, rgb.g + (0.58 - rgb.g) * k, rgb.b + (0.61 - rgb.b) * k)
+            if h.sky.isWet || h.sky == .snow { rgb = (rgb.r * 0.82, rgb.g * 0.82, rgb.b * 0.86) }
+        }
+        return Color(red: rgb.r, green: rgb.g, blue: rgb.b)
+    }
+
     // MARK: Geometry
+
+    private var nowHourOfDay: Double { hourOfDay(date: Date()) }
+
+    private func hourOfDay(date d: Date) -> Double {
+        let c = Calendar.current.dateComponents([.hour, .minute, .second], from: d)
+        return Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60 + Double(c.second ?? 0) / 3600
+    }
 
     private func hourOfDay(_ i: Int) -> Double {
         guard let d = hours[safe: i]?.date else { return 0 }
-        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
-        return Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
+        return hourOfDay(date: d)
     }
 
     private func degreesFromTop(hourOfDay h: Double) -> Double { (h - 12) / 24 * 360 }

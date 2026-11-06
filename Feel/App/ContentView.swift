@@ -77,7 +77,7 @@ struct ContentView: View {
                     temperatureToggle(feelF: r.feelC.fahrenheit)
                 }
                 Spacer(minLength: 0)
-                DayDial(hours: f.hours, colors: dialColors(f), latitude: f.latitude, longitude: f.longitude,
+                DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude,
                         selected: $model.selectedIndex, size: 180)
             }
             .padding(.top, 6)
@@ -131,11 +131,6 @@ struct ContentView: View {
         .sensoryFeedback(.selection, trigger: u)
         .accessibilityLabel("Feels \(u.degrees(feelF)) degrees \(u == .imperial ? "Fahrenheit" : "Celsius")")
         .accessibilityHint("Switches to \(u == .imperial ? "Celsius" : "Fahrenheit")")
-    }
-
-    /// One color per hour for the dial, taken from the painting each hour shows.
-    private func dialColors(_ f: Forecast) -> [Color] {
-        f.hours.prefix(24).map { SceneLibrary.dialColor(for: $0, latitude: f.latitude, longitude: f.longitude) }
     }
 
     private func timeLabel(_ h: HourSample) -> String {
