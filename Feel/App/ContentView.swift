@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var model = AppModel()
-    @State private var showFacts = false
     @State private var showHelp = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -72,20 +71,21 @@ struct ContentView: View {
             }
 
             // At a glance: how warm it feels, and the shape of the day
-            HStack(alignment: .center, spacing: 8) {
+            HStack(alignment: .center, spacing: 4) {
                 if let r = model.selectedReading {
                     temperatureToggle(feelF: r.feelC.fahrenheit)
+                        .layoutPriority(1)
                 }
                 Spacer(minLength: 0)
                 DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude,
-                        selected: $model.selectedIndex, size: 180)
+                        selected: $model.selectedIndex, size: 164)
             }
             .padding(.top, 6)
 
             Spacer(minLength: 16)
 
             // How it feels
-            FeltPanel(felt: felt, showFacts: $showFacts)
+            FeltPanel(felt: felt)
                 .padding(.bottom, 10)
 
             if let a = model.attribution {
@@ -107,23 +107,26 @@ struct ContentView: View {
     private func temperatureToggle(feelF: Double) -> some View {
         let u = model.units
         return Button { model.toggleUnits() } label: {
-            VStack(alignment: .leading, spacing: -6) {
+            VStack(alignment: .leading, spacing: -16) {
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    // Headline-sized: it looms over the dial the way the words anchor the bottom.
                     Text("\(u.degrees(feelF))°")
-                        .font(.system(size: 76, weight: .light, design: .serif))
+                        .font(.system(size: 132, weight: .light, design: .serif))
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)   // room for 100°+ and below-zero readings
                         .contentTransition(.numericText(value: Double(u.degrees(feelF))))
                     Text(u.symbol)
-                        .font(.system(.title3, design: .serif))
+                        .font(.system(.title2, design: .serif))
                         .opacity(0.7)
                 }
                 // Always the feels-like temperature, never the thermometer.
                 Text("feels")
-                    .font(.system(.subheadline, design: .serif).italic())
+                    .font(.system(.title3, design: .serif).italic())
                     .opacity(0.8)
-                    .padding(.leading, 4)
+                    .padding(.leading, 8)
             }
-            .foregroundStyle(.white.opacity(0.88))
+            .foregroundStyle(.white.opacity(0.92))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

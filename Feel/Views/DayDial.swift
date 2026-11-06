@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The next 24 hours as a ring. Noon at the top, midnight at the bottom, so the top half is day
-/// and the bottom half is night, and the sun travels around it the way it crosses the sky.
+/// The next 24 hours as a ring, starting the day at the top like a clock: midnight at the top,
+/// 6 am on the right, noon at the bottom, 6 pm on the left. Night gathers around the top,
+/// daylight fills the bottom.
 ///
 /// Painted like a sun clock: every few minutes of the ring takes the color of the sky at that
 /// moment, from the sun's real angle here (pale day, gold hour, a thin orange line at sunrise
@@ -160,7 +161,8 @@ struct DayDial: View {
         return hourOfDay(date: d)
     }
 
-    private func degreesFromTop(hourOfDay h: Double) -> Double { (h - 12) / 24 * 360 }
+    /// Midnight at the top, the day running clockwise: 6 am right, noon bottom, 6 pm left.
+    private func degreesFromTop(hourOfDay h: Double) -> Double { h / 24 * 360 }
 
     /// Angle (from the top, clockwise) at an offset within hour slot `i`.
     private func angle(_ i: Int, _ offset: Double) -> Angle {
@@ -176,7 +178,7 @@ struct DayDial: View {
         guard hypot(dx, dy) > inner * 0.35 else { return }
         var deg = atan2(dx, -dy) * 180 / .pi
         if deg < 0 { deg += 360 }
-        let hod = (deg / 360 * 24 + 12).truncatingRemainder(dividingBy: 24)
+        let hod = (deg / 360 * 24).truncatingRemainder(dividingBy: 24)
         // The slot whose hour of day is nearest the finger.
         let best = (0..<count).min { a, b in
             circularDistance(hourOfDay(a), hod) < circularDistance(hourOfDay(b), hod)
