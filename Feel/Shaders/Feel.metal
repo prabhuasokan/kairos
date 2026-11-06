@@ -101,11 +101,11 @@ static float ridge1(float x, float seed) {
         col = mix(col, fogCol, saturate(band * drift * mist * 1.1));
     }
 
-    // Rain streaks in the air
+    // Rain streaks in the air. y grows downward, so subtracting time makes them fall.
     if (rain > 0.0) {
         float k = floor(x * 170.0 + uv.y * 14.0);
         float r1 = hash21(float2(k, 3.1)), r2 = hash21(float2(k, 8.3));
-        float s = step(fract(uv.y * 2.5 + time * 2.4 * (0.7 + r1) + r2 * 7.0), 0.10) * step(0.80, r2);
+        float s = step(fract(uv.y * 2.5 - time * 2.4 * (0.7 + r1) + r2 * 7.0), 0.10) * step(0.80, r2);
         col += s * rain * mix(0.05, 0.18, daylight);
     }
 
@@ -132,12 +132,12 @@ static float ridge1(float x, float seed) {
     float3 mistCol = mix(float3(0.10, 0.11, 0.14), float3(0.82, 0.84, 0.86), daylight);
     col = mix(col, mistCol, saturate(smoothstep(0.35, 0.85, drift) * bandY * mist * 0.55));
 
-    // Rain
+    // Rain, falling: y grows downward, so the phase subtracts time.
     if (rain > 0.0) {
         float x = uv.x * (size.x / size.y);
         float k = floor(x * 170.0 + uv.y * 14.0);
         float r1 = hash21(float2(k, 3.1)), r2 = hash21(float2(k, 8.3));
-        float s = step(fract(uv.y * 2.5 + time * 2.4 * (0.7 + r1) + r2 * 7.0), 0.10) * step(0.80, r2);
+        float s = step(fract(uv.y * 2.5 - time * 2.4 * (0.7 + r1) + r2 * 7.0), 0.10) * step(0.80, r2);
         col += s * rain * mix(0.06, 0.16, daylight);
     }
     return half4(half3(saturate(col)), 1.0h);
