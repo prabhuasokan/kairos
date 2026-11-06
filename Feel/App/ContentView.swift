@@ -4,6 +4,7 @@ struct ContentView: View {
     @State private var model = AppModel()
     @State private var showHelp = false
     @State private var showPlaces = false
+    @State private var showWhy = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -30,6 +31,17 @@ struct ContentView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(.thickMaterial)
+        }
+        .sheet(isPresented: $showWhy) {
+            if let f = model.forecast {
+                WhyCard(place: f.place, latitude: f.latitude, longitude: f.longitude,
+                        feelsNow: model.felt.first.map { f in
+                            [f.headline.lowercased(), f.meaning].compactMap { $0 }.joined(separator: ", ")
+                        })
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(.thickMaterial)
+            }
         }
         .sheet(isPresented: $showHelp) {
             HowFeelWorksView(attribution: model.attribution)
@@ -79,6 +91,16 @@ struct ContentView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .glassEffect(.regular, in: .capsule)
                 }
+                // Why is it like this? The forecasters' notes, in plain words.
+                Button { showWhy = true } label: {
+                    Text("Why")
+                        .font(.system(.subheadline, design: .serif).weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .frame(height: 36)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .accessibilityLabel("Why the weather is like this")
                 Button { showHelp = true } label: {
                     Image(systemName: "questionmark")
                         .font(.subheadline.weight(.semibold))
