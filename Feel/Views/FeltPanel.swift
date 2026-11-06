@@ -81,37 +81,66 @@ struct FeltPanel: View {
     }
 }
 
-/// Every fact behind the words, one per line.
+/// Every fact behind the words, on a card with two faces:
+/// the front says it the way people talk, the back shows the numbers.
+/// Same rows, same icons, same order on both sides. Tap to flip; the side you prefer is remembered.
 struct FactsCard: View {
     let facts: [FeltFact]
+    @AppStorage("factsCardShowsNumbers") private var showsNumbers = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        ZStack {
+            face(numbers: false)
+                .opacity(showsNumbers ? 0 : 1)
+            face(numbers: true)
+                .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
+                .opacity(showsNumbers ? 1 : 0)
+        }
+        .rotation3DEffect(.degrees(showsNumbers ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.82)) { showsNumbers.toggle() }
+        }
+        .sensoryFeedback(.selection, trigger: showsNumbers)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(facts.map { showsNumbers ? $0.text : $0.plain }.joined(separator: ". "))
+        .accessibilityHint(showsNumbers ? "Shows it in plain words" : "Shows the numbers")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func face(numbers: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack {
+                Text(numbers ? "The numbers" : "What it's like out")
+                Spacer()
+                Label(numbers ? "In words" : "Numbers", systemImage: "arrow.trianglehead.2.clockwise.rotate.90")
+                    .labelStyle(.titleAndIcon)
+            }
+            .font(.caption.weight(.semibold))
+            .textCase(.uppercase)
+            .tracking(0.6)
+            .foregroundStyle(.white.opacity(0.55))
+            .padding(.bottom, 2)
+
             ForEach(facts, id: \.self) { fact in
-                HStack(spacing: 12) {
-                    Image(systemName: icon(fact.kind))
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Image(systemName: fact.symbol.isEmpty ? "circle" : fact.symbol)
                         .font(.subheadline)
                         .frame(width: 22)
                         .foregroundStyle(.white.opacity(0.7))
-                    Text(fact.text)
-                        .font(.subheadline)
+                    if numbers {
+                        Text(fact.text).font(.subheadline)
+                    } else {
+                        Text(fact.plain)
+                            .font(.system(.body, design: .serif))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .glassEffect(.regular, in: .rect(cornerRadius: 22))
-    }
-
-    private func icon(_ k: FeltKind) -> String {
-        switch k {
-        case .warmth: "thermometer.medium"
-        case .wind: "wind"
-        case .moisture: "humidity"
-        case .sky: "cloud"
-        case .wet: "umbrella"
-        case .sun: "sun.max"
-        }
     }
 }

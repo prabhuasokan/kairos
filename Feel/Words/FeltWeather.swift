@@ -25,6 +25,10 @@ struct FeltFact: Codable, Hashable {
     let text: String
     /// Glanceable version for the evidence line: "Gusts 26 mph"
     let short: String
+    /// Everyday-language version for the front of the details card: "Gusty. It'll grab at your coat."
+    var plain: String = ""
+    /// SF Symbol for the row (a moon at night, fog when foggy).
+    var symbol: String = ""
 }
 
 /// How the weather feels, in words, with the facts behind them.
@@ -296,6 +300,10 @@ enum FeltEngine {
                             text: x.isDay ? "UV \(x.uv), sun \(n(x.sunElevation))° high" : "Sun down",
                             short: x.isDay ? "UV \(x.uv)" : "Sun down"))
 
+        for i in out.indices {
+            out[i].plain = FeltPlainTalk.line(out[i].kind, x, l)
+            out[i].symbol = FeltPlainTalk.symbol(out[i].kind, x, l)
+        }
         return out
     }
 
