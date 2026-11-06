@@ -30,11 +30,20 @@ struct DayDial: View {
                     .frame(width: 0.8, height: outer - inner)
                     .offset(y: -(inner + outer) / 2)
                     .rotationEffect(angle(i, -0.5))
+                // Rain: a quiet pale-blue line along the inside edge of wet hours.
                 if wet(i) {
-                    Circle().fill(Color(red: 0.82, green: 0.9, blue: 1))
-                        .frame(width: 3.5, height: 3.5)
-                        .offset(polar(outer + 7, angle(i, 0)))
+                    Wedge(start: angle(i, -0.5), end: angle(i, 0.5), inner: inner, outer: inner + 3)
+                        .fill(Color(red: 0.72, green: 0.85, blue: 1).opacity(0.9))
                 }
+            }
+
+            // Hour numerals around the rim every 3 hours, like a clock face.
+            ForEach(Array(stride(from: 0, to: 24, by: 3)), id: \.self) { h in
+                Text(numeral(h))
+                    .font(.system(size: 10, weight: .medium, design: .serif))
+                    .foregroundStyle(.white.opacity(h % 12 == 0 ? 0.9 : 0.62))
+                    .offset(polar(outer + 9, .degrees(degreesFromTop(hourOfDay: Double(h)))))
+                    .allowsHitTesting(false)
             }
 
             // Sunrise and sunset: the thin orange line where the sky turns.
@@ -189,6 +198,15 @@ struct DayDial: View {
     private func circularDistance(_ a: Double, _ b: Double) -> Double {
         let d = abs(a - b).truncatingRemainder(dividingBy: 24)
         return min(d, 24 - d)
+    }
+
+    /// Follows the phone's 12- or 24-hour setting.
+    private static let uses24Hour: Bool =
+        DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") == false
+
+    private func numeral(_ h: Int) -> String {
+        if Self.uses24Hour { return "\(h)" }
+        return "\(h % 12 == 0 ? 12 : h % 12)"
     }
 
     private func wet(_ i: Int) -> Bool {

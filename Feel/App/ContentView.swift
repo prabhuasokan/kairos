@@ -71,18 +71,26 @@ struct ContentView: View {
             }
 
             // At a glance: how warm it feels, and the shape of the day
-            HStack(alignment: .center, spacing: 4) {
-                if let r = model.selectedReading {
-                    temperatureToggle(feelF: r.feelC.fahrenheit)
-                        .layoutPriority(1)
+            // A diagonal stagger: the number top-left, the dial tucked in below it on the right,
+            // the words bottom-left. Each owns a corner of the painting.
+            VStack(spacing: 0) {
+                HStack {
+                    if let r = model.selectedReading {
+                        temperatureToggle(feelF: r.feelC.fahrenheit)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
-                DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude,
-                        selected: $model.selectedIndex, size: 164)
+                HStack {
+                    Spacer(minLength: 0)
+                    DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude,
+                            selected: $model.selectedIndex, size: 222)
+                }
+                .padding(.top, -78)
+                .padding(.trailing, -10)
             }
-            .padding(.top, 6)
+            .padding(.top, 2)
 
-            Spacer(minLength: 16)
+            Spacer(minLength: 4)
 
             // How it feels
             FeltPanel(felt: felt)
@@ -108,7 +116,7 @@ struct ContentView: View {
         let u = model.units
         return Button { model.toggleUnits() } label: {
             VStack(alignment: .leading, spacing: -16) {
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                HStack(alignment: .top, spacing: 2) {
                     // Headline-sized: it looms over the dial the way the words anchor the bottom.
                     Text("\(u.degrees(feelF))°")
                         .font(.system(size: 132, weight: .light, design: .serif))
@@ -116,9 +124,11 @@ struct ContentView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)   // room for 100°+ and below-zero readings
                         .contentTransition(.numericText(value: Double(u.degrees(feelF))))
+                    // Unit sits up by the degree sign, clear of the dial below.
                     Text(u.symbol)
                         .font(.system(.title2, design: .serif))
                         .opacity(0.7)
+                        .padding(.top, 30)
                 }
                 // Always the feels-like temperature, never the thermometer.
                 Text("feels")
