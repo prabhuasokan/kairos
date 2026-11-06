@@ -25,20 +25,43 @@ struct DayDial: View {
 
     var body: some View {
         ZStack {
-            skyRing
+            // The ring itself: frosted glass with the sky's colors washed through it, so the
+            // painting glows behind, and feathered rims so it melts into the scene.
+            ZStack {
+                Annulus(inner: inner, outer: outer)
+                    .fill(.ultraThinMaterial, style: FillStyle(eoFill: true))
+                skyRing.opacity(0.66)
 
-            // Faint hour dividers so the hours still read inside long bands of one color.
-            ForEach(0..<count, id: \.self) { i in
-                Capsule().fill(.black.opacity(0.22))
-                    .frame(width: 0.8, height: outer - inner)
-                    .offset(y: -(inner + outer) / 2)
-                    .rotationEffect(angle(i, -0.5))
-                // Rain: a quiet pale-blue line along the inside edge of wet hours.
-                if wet(i) {
-                    Wedge(start: angle(i, -0.5), end: angle(i, 0.5), inner: inner, outer: inner + 3)
-                        .fill(Color(red: 0.72, green: 0.85, blue: 1).opacity(0.9))
+                // Faint light dividers so the hours still read inside long bands of one color.
+                ForEach(0..<count, id: \.self) { i in
+                    Capsule().fill(.white.opacity(0.09))
+                        .frame(width: 0.8, height: outer - inner)
+                        .offset(y: -(inner + outer) / 2)
+                        .rotationEffect(angle(i, -0.5))
+                    // Rain: a quiet pale-blue line along the inside edge of wet hours.
+                    if wet(i) {
+                        Wedge(start: angle(i, -0.5), end: angle(i, 0.5), inner: inner, outer: inner + 3)
+                            .fill(Color(red: 0.72, green: 0.85, blue: 1).opacity(0.85))
+                    }
                 }
+
+                // Sunrise and sunset: the thin orange line where the sky turns.
+                ForEach(sunTimes(), id: \.self) { h in
+                    Capsule().fill(Color(red: 0.95, green: 0.6, blue: 0.26))
+                        .frame(width: 2, height: outer - inner)
+                        .offset(y: -(inner + outer) / 2)
+                        .rotationEffect(.degrees(degreesFromTop(hourOfDay: h)))
+                }
+
+                // The chosen hour: a soft wash of light.
+                Wedge(start: angle(selected, -0.5), end: angle(selected, 0.5), inner: inner, outer: outer)
+                    .fill(.white.opacity(0.24))
             }
+            .mask(featherMask)
+
+            // A hairline edge on the chosen hour, crisp above the feathered ring.
+            Wedge(start: angle(selected, -0.5), end: angle(selected, 0.5), inner: inner - 1, outer: outer + 2)
+                .stroke(.white.opacity(0.7), lineWidth: 1)
 
             // Hour numerals around the rim every 3 hours, like a clock face.
             ForEach(Array(stride(from: 0, to: 24, by: 3)), id: \.self) { h in
@@ -49,23 +72,11 @@ struct DayDial: View {
                     .allowsHitTesting(false)
             }
 
-            // Sunrise and sunset: the thin orange line where the sky turns.
-            ForEach(sunTimes(), id: \.self) { h in
-                Capsule().fill(Color(red: 0.93, green: 0.55, blue: 0.2))
-                    .frame(width: 2, height: outer - inner + 6)
-                    .offset(y: -(inner + outer) / 2)
-                    .rotationEffect(.degrees(degreesFromTop(hourOfDay: h)))
-            }
-
-            // Now: a bright tick reaching past the ring.
-            Capsule().fill(.white)
-                .frame(width: 2, height: outer - inner + 10)
+            // Now: a bright tick reaching just past the ring.
+            Capsule().fill(.white.opacity(0.92))
+                .frame(width: 1.5, height: outer - inner + 8)
                 .offset(y: -(inner + outer) / 2)
                 .rotationEffect(.degrees(degreesFromTop(hourOfDay: nowHourOfDay)))
-
-            // The chosen hour, outlined and lifted.
-            Wedge(start: angle(selected, -0.5), end: angle(selected, 0.5), inner: inner - 2, outer: outer + 5)
-                .stroke(.white.opacity(0.95), lineWidth: 2)
 
             // Hand toward the chosen hour
             Capsule().fill(.white.opacity(0.4))
@@ -146,8 +157,8 @@ struct DayDial: View {
         else if el >= -0.83 { rgb = (0.85, 0.52, 0.20) }   // the sun on the horizon
         else if el >= -6 { rgb = (0.43, 0.48, 0.62) }      // civil twilight
         else if el >= -12 { rgb = (0.22, 0.32, 0.52) }     // nautical twilight
-        else if el >= -18 { rgb = (0.08, 0.11, 0.21) }     // astronomical twilight
-        else { rgb = (0.03, 0.035, 0.06) }                 // night
+        else if el >= -18 { rgb = (0.11, 0.15, 0.29) }     // astronomical twilight
+        else { rgb = (0.07, 0.09, 0.18) }                  // night: deep blue, never a black hole
 
         if let h = hour {
             // Overcast greys the lit sky; rain and snow darken it.
@@ -236,6 +247,33 @@ struct DayDial: View {
         guard let h = hours[safe: selected] else { return "" }
         let when = selected == 0 ? "Now" : h.date.hourLabel(in: timeZone)
         return wet(selected) ? "\(when), rain" : when
+    }
+}
+
+extension DayDial {
+    /// Fades the ring in and out at both rims so it melts into the painting.
+    fileprivate var featherMask: some View {
+        let r = size / 2
+        let soft: CGFloat = 5
+        return RadialGradient(stops: [
+            .init(color: .clear, location: max(0, (inner - 1) / r)),
+            .init(color: .white, location: (inner + soft) / r),
+            .init(color: .white, location: (outer - soft) / r),
+            .init(color: .clear, location: min(1, (outer + 1) / r)),
+        ], center: .center, startRadius: 0, endRadius: r)
+        .frame(width: size, height: size)
+    }
+}
+
+/// The ring's whole shape, for the glass base.
+private struct Annulus: Shape {
+    var inner: CGFloat, outer: CGFloat
+    func path(in rect: CGRect) -> Path {
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        var p = Path()
+        p.addEllipse(in: CGRect(x: c.x - outer, y: c.y - outer, width: outer * 2, height: outer * 2))
+        p.addEllipse(in: CGRect(x: c.x - inner, y: c.y - inner, width: inner * 2, height: inner * 2))
+        return p
     }
 }
 
