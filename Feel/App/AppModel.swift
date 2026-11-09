@@ -87,6 +87,14 @@ final class AppModel {
             hours = (try? await sample.hours(at: loc)) ?? []
             isSample = true
         }
+        #if DEBUG
+        // Filming only: `-demoForecast rainyAfternoon` stages a sticky, rainy afternoon that dries out.
+        if let demo = UserDefaults.standard.string(forKey: "demoForecast"),
+           let staged = DemoForecast.hours(named: demo, timeZone: timeZone) {
+            hours = staged
+            isSample = false
+        }
+        #endif
 
         attribution = isSample ? nil : await WeatherKitProvider.attribution()
 

@@ -172,7 +172,15 @@ struct DayDial: View {
 
     // MARK: Geometry
 
-    private var nowHourOfDay: Double { hourOfDay(date: Date()) }
+    private var nowHourOfDay: Double {
+        #if DEBUG
+        // A staged demo forecast runs on its own clock; keep the now tick with it.
+        if UserDefaults.standard.string(forKey: "demoForecast") != nil, let first = hours.first {
+            return hourOfDay(date: first.date.addingTimeInterval(15 * 60))
+        }
+        #endif
+        return hourOfDay(date: Date())
+    }
 
     private func hourOfDay(date d: Date) -> Double {
         let c = calendar.dateComponents([.hour, .minute, .second], from: d)

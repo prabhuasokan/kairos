@@ -1,0 +1,26 @@
+[
+  {
+    "id": "o1_ring_to_nyc",
+    "start": "frames/v/icon.jpg",
+    "end": "frames/k/manhattan_autumn_day_rain_app.jpg",
+    "duration": "7",
+    "aspect": "9:16",
+    "prompt": "One continuous unbroken camera move, no cuts. A glowing golden crescent ring hangs in a deep twilight sky inside a rounded glass tile. The camera pushes steadily forward toward the ring; the sun flare on its rim blooms, the ring grows until it fills the frame and the camera glides through its bright center. Beyond it soft grey rain clouds open and the camera descends gently into a rainy autumn morning at Washington Square Park in New York: the white stone arch, orange trees, wet reflective paving, light rain falling straight down. Painterly oil-painting style throughout, smooth slow cinematic motion, no text, no people in focus."
+  },
+  {
+    "id": "o2_nyc_to_coast",
+    "start": "frames/k/manhattan_autumn_day_rain_app.jpg",
+    "end": "frames/v/sd_cove.jpg",
+    "duration": "10",
+    "aspect": "9:16",
+    "prompt": "One continuous unbroken camera move, no cuts. A rainy autumn morning at Washington Square Park: the rain eases and stops, the grey clouds break apart and warm sunlight spills over the stone arch and the orange trees. The camera rises smoothly up past the treetops into a bright blue sky, glides west high above a sea of sunlit white clouds, then descends through the clouds toward the Pacific Ocean and a sunny San Diego coastline with turquoise and deep blue water, golden cliffs, palm trees and gentle white waves. Painterly oil-painting style throughout, smooth steady motion, no text."
+  },
+  {
+    "id": "o3_coast_to_mission",
+    "start": "frames/v/sd_cove.jpg",
+    "end": "frames/k/sandiego_autumn_day_clear_app.jpg",
+    "duration": "6",
+    "aspect": "9:16",
+    "prompt": "One continuous unbroken camera move, no cuts. A bright sunny morning at La Jolla Cove in San Diego: turquoise water, golden rocks, palm trees, clear blue sky. The camera glides smoothly inland over the coast, past palm trees and red-tile roofs, and settles gently on a sunlit white Spanish mission with a bell tower, red bougainvillea and agave plants under a clear blue sky. Painterly oil-painting style throughout, smooth steady motion, no text."
+  }
+]
