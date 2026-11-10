@@ -7,6 +7,7 @@ enum DemoForecast {
     static func hours(named name: String, timeZone: TimeZone) -> [HourSample]? {
         switch name {
         case "rainyAfternoon": rainyAfternoon(timeZone: timeZone)
+        case "clearDay": clearDay(timeZone: timeZone)
         default: nil
         }
     }
@@ -47,6 +48,32 @@ enum DemoForecast {
                 sky: sky,
                 windFromDegrees: 200
             )
+        }
+    }
+
+    /// A bright, warm, cloudless autumn day by the coast, cooling into a clear night.
+    private static func clearDay(timeZone: TimeZone) -> [HourSample] {
+        var cal = Calendar.current
+        cal.timeZone = timeZone
+        let now = Date()
+        let start = cal.dateInterval(of: .hour, for: now)!.start
+        let shift = Double(10 - cal.component(.hour, from: now)) * 3600
+        return (0..<25).map { i in
+            let real = start.addingTimeInterval(Double(i) * 3600 + shift)
+            let h = cal.component(.hour, from: real)
+            let air: Double = switch h {
+            case 10...15: 27.0 + Double(min(h, 13) - 10) * 0.8
+            case 16...18: 28.0 - Double(h - 15) * 1.8
+            case 19...23: 21.5 - Double(h - 19) * 1.0
+            case 0...5: 16.5 - Double(h) * 0.3
+            default: 15.0 + Double(h - 6) * 2.5
+            }
+            let night = h >= 18 || h < 6
+            return HourSample(
+                date: real, airC: air, humidity: night ? 0.55 : 0.30,
+                windMS: 2.5, gustMS: 4.0, cloudCover: 0.02,
+                uvIndex: night ? 0 : 6, precipChance: 0, precipMMPerHour: 0,
+                sky: .clear, windFromDegrees: 270)
         }
     }
 }
