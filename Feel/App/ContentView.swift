@@ -131,7 +131,7 @@ struct ContentView: View {
                     Spacer(minLength: 0)
                     DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude, timeZone: f.timeZone,
                             selected: $model.selectedIndex, size: 222)
-                        .opacity(reveal.opacity(at: 0.9, over: 0.7))
+                        .opacity(reveal.opacity(at: 5.0, over: 0.8))   // last: the next shot plays with it
                 }
                 .padding(.top, -78)
                 .padding(.trailing, -10)
