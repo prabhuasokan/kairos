@@ -157,7 +157,8 @@ struct ContentView: View {
         .padding(.bottom, 4)
         .foregroundStyle(.white)
         .shadow(color: .black.opacity(0.35), radius: 14, y: 2)
-        .animation(.snappy(duration: 0.25), value: model.selectedIndex)
+        // No animation on the selected hour here: the number and the words switch at once, so
+        // turning through several hours never leaves half-faded text. The dial glides on its own.
     }
 
     /// The one number on screen, kept faint so it never competes with the words.

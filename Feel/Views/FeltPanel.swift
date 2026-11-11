@@ -48,7 +48,6 @@ struct FeltPanel: View {
                 .opacity(reveal.opacity(at: 2.8, over: 0.5))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(.easeInOut(duration: 0.35), value: felt)
     }
 
     /// One word stands tall; a phrase steps down so it fits in two lines.

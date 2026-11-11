@@ -108,7 +108,7 @@ struct DayDial: View {
         return VStack(spacing: 0) {
             Text(selected == 0 ? "Now" : (h?.date.hourLabel(in: timeZone) ?? ""))
                 .font(.system(size: 22, weight: .regular, design: .serif))
-                .contentTransition(.opacity)
+                .contentTransition(.identity)   // the hour reads at once
             if let h, selected != 0, !calendar.isDateInToday(h.date) {
                 Text("tomorrow")
                     .font(.system(.caption, design: .serif).italic())

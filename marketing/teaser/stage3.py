@@ -17,7 +17,7 @@ SRC = "footage/18_nyc_reveal_dial.mp4"
 
 # (from, to, speed) in the recording's own seconds. Below 1 plays slower.
 PIECES = [
-    (7.20, 19.60, 1.00),    # Now 0.8s; 4 pm by 9.3, rests 2.5s; 6 pm by 13.3, rests 2s; 11 pm by 17.2, stays
+    (13.13, 23.73, 1.00),   # picks up where stage 2 stops: Now; 4 pm, rest; 6 pm, rest; 11 pm, stay
 ]
 
 
