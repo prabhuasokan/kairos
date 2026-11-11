@@ -23,6 +23,9 @@ ICON = dict(cx=781.5, cy=1421.5, w=151)
 # The icon tile in the first frame of the Seedance clip (1080 x 1920), shown centred on the canvas.
 TILE = dict(cx=528, cy=954 + (H - 1920) / 2, w=976)
 
+# The screenshot with the street address and unit number blurred, when it has been made.
+HOME_SHOT = next(p for p in (HERE / "frames/home_screen_safe.png", HERE / "frames/home_screen.png") if p.exists())
+
 HOLD = 0.8          # home screen before the dive (the tap lands at 0.45)
 DIVE = 0.75         # the dive into the icon
 XF = 0.3            # dissolve from the dived-in screenshot to the clip
@@ -60,7 +63,7 @@ def home(path):
     fc = (f"[0]scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[bg];{ripple}[rp];"
           f"[bg][rp]overlay=x={cx - 160:.1f}:y={cy - 160:.1f}:enable='between(t,0.42,0.82)':shortest=0[h];"
           f"[h]{dive},format=yuv420p")
-    run(["-loop", "1", "-t", f"{dur}", "-i", str(HERE / "frames/home_screen.png"),
+    run(["-loop", "1", "-t", f"{dur}", "-i", str(HOME_SHOT),
          "-filter_complex", fc, "-t", f"{dur}", "-r", f"{FPS}",
          "-c:v", "libx264", "-crf", "14", "-preset", "medium", str(path)])
     return dur
