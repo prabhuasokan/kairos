@@ -19,8 +19,8 @@ SRC = "footage/21_sd_reveal_dial.mp4"
 # (from, to, speed) in the recording's own seconds. Below 1 plays slower.
 PIECES = [
     # One take; the rests are shortened by lifting out a still stretch from the middle of each.
-    (12.20, 15.25, 1.00),   # Now; round to 5 pm by 14, settles 14.6; Pleasant rests
-    (15.95, 18.05, 1.00),   # ...then slowly to 8 pm by 17.2; Mild rests
+    (12.20, 14.95, 1.00),   # Now; round to 5 pm by 14, settles 14.6; Pleasant rests
+    (16.10, 18.05, 1.00),   # ...then slowly to 8 pm by 17.2; Mild rests
     (19.15, 22.90, 1.00),   # ...then through the night to a foggy 7 am by 21.4; Soupy stays
 ]
 
