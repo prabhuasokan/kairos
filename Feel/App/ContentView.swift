@@ -54,8 +54,10 @@ struct ContentView: View {
             await model.load()
             reveal.begin()
             async let wiped: Void = reveal.playWipe(in: UIScreen.main.bounds.size)
+            async let asked: Void = reveal.playWhy { showWhy = true }
             await reveal.playDial { model.selectedIndex = $0 }
             await wiped
+            await asked
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.refreshIfStale() } }
@@ -109,6 +111,16 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .capsule)
+                // Filming only: a fingertip-sized touch lands on the button and it gives a little.
+                .overlay {
+                    Circle()
+                        .fill(.white.opacity(reveal.whyPressed ? 0.42 : 0))
+                        .frame(width: 58, height: 58)
+                        .scaleEffect(reveal.whyPressed ? 1 : 0.5)
+                        .blur(radius: 1.5)
+                        .allowsHitTesting(false)
+                }
+                .scaleEffect(reveal.whyPressed ? 0.93 : 1)
                 .accessibilityLabel("Why the weather is like this")
                 Button { showHelp = true } label: {
                     Image(systemName: "questionmark")

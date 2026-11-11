@@ -81,6 +81,22 @@ final class DemoReveal {
         #endif
     }
 
+    /// True for the moment a filmed "tap" lands on the Why button, so the screen can show it.
+    private(set) var whyPressed = false
+
+    /// Filming only: `-demoWhy <seconds after the forecast loads>` shows a tap landing on the Why
+    /// button, then opens the card as a real tap would.
+    func playWhy(_ open: @escaping () -> Void) async {
+        #if DEBUG
+        guard UserDefaults.standard.object(forKey: "demoWhy") != nil else { return }
+        try? await Task.sleep(for: .milliseconds(Int(UserDefaults.standard.double(forKey: "demoWhy") * 1000)))
+        withAnimation(.easeOut(duration: 0.18)) { whyPressed = true }
+        try? await Task.sleep(for: .milliseconds(420))
+        withAnimation(.easeOut(duration: 0.3)) { whyPressed = false }
+        open()
+        #endif
+    }
+
     /// Where the filming-only wipe is touching the glass right now, in screen points.
     private(set) var wipe: CGPoint?
 
