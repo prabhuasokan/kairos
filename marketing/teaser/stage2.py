@@ -16,8 +16,8 @@ W, H, FPS = 1080, 2348, 30
 BLOOM = (3.2, 3.6)             # tail of the ring clip (white), for the join with stage 1
 XF = 0.4                       # the white clears into the painting
 RAIN = 0.3                     # rain alone, after the white has cleared, before the first letter
-FIRST_TEXT = 6.57              # when the type-on starts in the recording
-END = 18.47                    # frame and dial in by +7.8; fog wiped +8.8 to +10.9; then a beat
+FIRST_TEXT = 5.7              # when the type-on starts in the recording
+END = 17.60                    # frame and dial in by +7.8; fog wiped +8.8 to +10.9; then a beat
 
 
 def run(args):

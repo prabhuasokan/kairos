@@ -1,7 +1,7 @@
 import SwiftUI
 import Observation
 
-/// Filming only: lets the main screen write itself onto the painting, as if typed.
+/// Filming only: lets the main screen write itself onto the painting.
 /// Off unless a debug build is launched with `-demoReveal <seconds to wait first>`;
 /// otherwise every helper here returns the finished view untouched.
 @MainActor
@@ -9,34 +9,33 @@ import Observation
 final class DemoReveal {
     static let shared = DemoReveal()
 
-    /// Seconds since the reveal began. Infinity means everything is simply shown.
-    private(set) var t: Double = .infinity
+    /// When the reveal starts. Nil until the forecast is in, so nothing shows before then.
+    private(set) var startDate: Date?
     private(set) var active = false
 
     private init() {
         #if DEBUG
-        if UserDefaults.standard.object(forKey: "demoReveal") != nil {
-            active = true
-            t = -.infinity          // nothing shown until the forecast is in
-        }
+        active = UserDefaults.standard.object(forKey: "demoReveal") != nil
         #endif
     }
 
     /// Called once the forecast has loaded.
     func begin() {
         #if DEBUG
-        guard active, t == -.infinity else { return }
-        let wait = max(0, UserDefaults.standard.double(forKey: "demoReveal"))
-        let start = Date().addingTimeInterval(wait)
-        t = -wait
+        guard active, startDate == nil else { return }
+        startDate = Date().addingTimeInterval(max(0, UserDefaults.standard.double(forKey: "demoReveal")))
         Task {
-            while t < 30 {
-                try? await Task.sleep(for: .milliseconds(16))
-                t = Date().timeIntervalSince(start)
-            }
-            t = .infinity
+            try? await Task.sleep(for: .seconds(40))
+            active = false          // back to the plain views once it has all played
         }
         #endif
+    }
+
+    /// 0 before `start` seconds into the reveal, easing to 1 over `over` seconds.
+    func progress(at now: Date, start: Double, over: Double) -> Double {
+        guard let startDate else { return 0 }
+        let u = min(1, max(0, (now.timeIntervalSince(startDate) - start) / over))
+        return u * u * (3 - 2 * u)
     }
 
     /// Filming only: `-demoDial <seconds after the forecast loads>` turns the dial by itself with
@@ -84,31 +83,48 @@ final class DemoReveal {
         #endif
     }
 
-    /// The text with only the letters typed so far visible; the rest keep their place, unseen.
-    func text(_ s: String, at start: Double, perSecond: Double = 30) -> Text {
-        guard active, t < .infinity else { return Text(s) }
-        // Each letter eases in over a few letters' worth of time, so the line arrives like ink
-        // spreading, not like keys being struck.
-        let soft = 4.0
-        let typed = t.isFinite ? (t - start) * perSecond : 0
-        if typed >= Double(s.count) + soft { return Text(s) }
-        var a = AttributedString(s)
-        var i = a.startIndex
-        var k = 0.0
-        while i < a.endIndex {
-            let next = a.index(i, offsetByCharacters: 1)
-            let o = min(1, max(0, (typed - k) / soft))
-            if o < 1 { a[i..<next].foregroundColor = o <= 0 ? .clear : .white.opacity(o * 0.9) }
-            i = next
-            k += 1
+}
+
+/// Filming only. `rollIn` uncovers a view from its leading edge behind a soft edge, in step with
+/// the display, so a line of text arrives in one smooth pass. `fadeIn` simply fades it up.
+/// Both leave the view untouched unless the reveal is running.
+private struct RevealMask: ViewModifier {
+    let start: Double
+    let over: Double
+    let roll: Bool
+
+    func body(content: Content) -> some View {
+        let reveal = DemoReveal.shared
+        if reveal.active {
+            content.mask {
+                TimelineView(.animation) { ctx in
+                    let p = reveal.progress(at: ctx.date, start: start, over: over)
+                    if roll {
+                        let soft = 0.35
+                        let edge = p * (1 + soft)
+                        LinearGradient(stops: [.init(color: .black, location: max(0, edge - soft)),
+                                               .init(color: .clear, location: min(1, edge))],
+                                       startPoint: .leading, endPoint: .trailing)
+                            .opacity(p >= 1 ? 0 : 1)
+                            .overlay(Color.black.opacity(p >= 1 ? 1 : 0))
+                    } else {
+                        Color.black.opacity(p)
+                    }
+                }
+                .padding(-24)       // glass and shadows reach past the view's own bounds
+            }
+        } else {
+            content
         }
-        return Text(a)
+    }
+}
+
+extension View {
+    func rollIn(at start: Double, over: Double = 0.7) -> some View {
+        modifier(RevealMask(start: start, over: over, roll: true))
     }
 
-    /// 0 until `start`, easing up to 1 over `over` seconds.
-    func opacity(at start: Double, over: Double = 0.45) -> Double {
-        guard active else { return 1 }
-        let u = min(1, max(0, (t - start) / over))
-        return u * u * (3 - 2 * u)
+    func fadeIn(at start: Double, over: Double = 0.5) -> some View {
+        modifier(RevealMask(start: start, over: over, roll: false))
     }
 }

@@ -118,7 +118,7 @@ struct ContentView: View {
                 .glassEffect(.regular.interactive(), in: .circle)
                 .accessibilityLabel("How Kairos works")
             }
-            .opacity(reveal.opacity(at: 7.0, over: 0.8))   // the frame comes last, with the dial
+            .fadeIn(at: 7.0, over: 0.8)   // the frame comes last, with the dial
 
             // At a glance: how warm it feels, and the shape of the day
             // A diagonal stagger: the number top-left, the dial tucked in below it on the right,
@@ -134,7 +134,7 @@ struct ContentView: View {
                     Spacer(minLength: 0)
                     DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude, timeZone: f.timeZone,
                             selected: $model.selectedIndex, size: 222)
-                        .opacity(reveal.opacity(at: 7.0, over: 0.8))   // last: the next shot plays with it
+                        .fadeIn(at: 7.0, over: 0.8)   // last: the next shot plays with it
                 }
                 .padding(.top, -78)
                 .padding(.trailing, -10)
@@ -151,7 +151,7 @@ struct ContentView: View {
                 WeatherAttributionView(attribution: a)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 4)
-                    .opacity(reveal.opacity(at: 7.0, over: 0.8))
+                    .fadeIn(at: 7.0, over: 0.8)
             }
         }
         .padding(.horizontal, 24)
@@ -171,22 +171,25 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: -16) {
                 HStack(alignment: .top, spacing: 2) {
                     // Headline-sized: it looms over the dial the way the words anchor the bottom.
-                    reveal.text("\(u.degrees(feelF))°", at: 0.0, perSecond: 9)
+                    Text("\(u.degrees(feelF))°")
                         .font(.system(size: 132, weight: .light, design: .serif))
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)   // room for 100°+ and below-zero readings
                         .contentTransition(.numericText(value: Double(u.degrees(feelF))))
+                        .rollIn(at: 0.0, over: 0.9)
                     // Unit sits up by the degree sign, clear of the dial below.
                     Text(u.symbol)
                         .font(.system(.title2, design: .serif))
-                        .opacity(0.7 * reveal.opacity(at: 0.55, over: 0.4))
+                        .opacity(0.7)
+                        .fadeIn(at: 0.6, over: 0.5)
                         .padding(.top, 30)
                 }
                 // Always the feels-like temperature, never the thermometer.
-                reveal.text("feels", at: 0.6, perSecond: 16)
+                Text("feels")
                     .font(.system(.title3, design: .serif).italic())
                     .opacity(0.8)
+                    .rollIn(at: 0.7, over: 0.5)
                     .padding(.leading, 8)
             }
             .foregroundStyle(.white.opacity(0.92))
