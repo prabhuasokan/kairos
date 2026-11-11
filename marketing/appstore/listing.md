@@ -1,0 +1,91 @@
+# Kairos — App Store listing (v1.0)
+
+Everything to paste into App Store Connect. Character limits are Apple's.
+
+## App information
+
+| Field | Value |
+|---|---|
+| Name (30) | Kairos: The Opportune Moment |
+| Subtitle (30) | Weather you feel |
+| Bundle ID | com.prabhuasokan.kairos |
+| SKU | kairos-ios-1 |
+| Primary language | English (U.S.) |
+| Primary category | Weather |
+| Secondary category | Lifestyle |
+| Price | Free |
+| Age rating | 4+ (answer "None" / "No" to every question) |
+| Copyright | 2026 Prabhu Asokan |
+
+## Promotional text (170)
+
+Not what time it is. What it's time for. Kairos tells you how the day feels, in words, over paintings of where you are.
+
+## Description
+
+Kairos is a context-aware companion for everyday life, beginning with weather.
+
+Most weather apps hand you a grid of numbers and leave the rest to you. Kairos tells you what it's actually like outside, in words: Sticky and rainy. Crisp. Warm. Blustery. One feeling, worked out from the air temperature, sun, wind and humidity together.
+
+WORDS FIRST
+Open the app and read the day: "Light jacket weather." "Hardly any wind." "No umbrella needed." Flip the card when you want the numbers behind the words.
+
+A DAY ON A DIAL
+Turn the ring to move through the next 24 hours. The words, the feel and the painting change with the hour, from morning light to a clear night.
+
+PAINTED PLACES
+Every scene is a painting of where you are, in its season, weather and time of day. Rain runs down the glass. Wipe the fog away with your finger.
+
+WHY IT'S LIKE THIS
+Tap Why to read what the National Weather Service forecasters are saying about your area, retold in everyday language on your iPhone by Apple Intelligence. Their original notes are always there underneath.
+
+QUIET BY DESIGN
+No ads. No accounts. No tracking. Your location is used only to fetch your forecast.
+
+Weather data from Apple Weather. Forecaster notes from the U.S. National Weather Service; Why is available in the United States. The plain-words retelling needs an iPhone with Apple Intelligence turned on; other iPhones show the forecasters' own summary.
+
+## Keywords (100)
+
+weather,forecast,feels like,rain,temperature,humidity,wind,minimal,painting,NWS,sky,sunrise,calm
+
+## URLs
+
+- Support URL: the public page built from `site/index.html`
+- Privacy Policy URL: the same site, `/privacy.html`
+- Marketing URL: optional, leave blank
+
+## What's New (not shown for a first version)
+
+The first version of Kairos.
+
+## App Privacy ("nutrition label")
+
+Answer: **Data Not Collected.**
+Reasoning: the app has no accounts, analytics or ads. Your approximate location is sent to Apple
+Weather and the National Weather Service only to answer the forecast request in real time, which
+Apple's definition does not count as collection.
+
+## Export compliance
+
+Already answered in the build (`ITSAppUsesNonExemptEncryption = NO`): the app only uses the
+encryption built into iOS (HTTPS).
+
+## Notes for App Review
+
+Kairos needs no account or sign-in.
+
+- Weather comes from WeatherKit. The Apple Weather mark and the legal link are at the bottom of the main screen.
+- The "Why" button fetches the public Area Forecast Discussion from the U.S. National Weather Service (api.weather.gov) for the current place and retells it with the on-device Foundation Models framework. Outside the United States, or on a device without Apple Intelligence, the card says so or shows the forecasters' own summary instead.
+- If location access is declined, the app still works: pick a place from the menu at the top left.
+- The fog on rainy or humid scenes can be wiped away with a finger.
+
+## Screenshots (6.9", 1320 x 2868)
+
+In `screenshots/`, in upload order:
+
+1. `01_nyc_rain.png` — Sticky and rainy, Manhattan
+2. `02_sd_clear.png` — Warm, San Diego
+3. `05_nyc_evening.png` — the dial turned to 6 pm
+4. `04_why.png` — the Why card
+5. `06_nyc_numbers.png` — the numbers side of the card
+6. `03_sd_night.png` — San Diego at 9 pm
