@@ -53,6 +53,7 @@ struct ContentView: View {
         .task {
             await model.load()
             reveal.begin()
+            await reveal.playDial { model.selectedIndex = $0 }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.refreshIfStale() } }

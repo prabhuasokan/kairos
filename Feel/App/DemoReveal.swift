@@ -39,6 +39,21 @@ final class DemoReveal {
         #endif
     }
 
+    /// Filming only: `-demoDial <seconds after the forecast loads>` turns the dial by itself with
+    /// exact pacing. Round to 4 pm briskly and rest; slowly on to 6 pm and rest; on to 11 pm and stay.
+    func playDial(_ select: @escaping (Int) -> Void) async {
+        #if DEBUG
+        guard UserDefaults.standard.object(forKey: "demoDial") != nil else { return }
+        let pause = { (s: Double) in try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
+        await pause(UserDefaults.standard.double(forKey: "demoDial"))
+        for i in 1...6 { select(i); await pause(0.17) }      // 10 am -> 4 pm
+        await pause(2.2)
+        for i in 7...8 { select(i); await pause(0.5) }       // -> 6 pm, slowly
+        await pause(1.9)
+        for i in 9...13 { select(i); await pause(0.32) }     // -> 11 pm
+        #endif
+    }
+
     /// The text with only the letters typed so far visible; the rest keep their place, unseen.
     func text(_ s: String, at start: Double, perSecond: Double = 30) -> Text {
         guard active, t < .infinity else { return Text(s) }
