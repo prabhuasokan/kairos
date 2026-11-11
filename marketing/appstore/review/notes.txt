@@ -1,0 +1,31 @@
+Kairos needs no account or sign-in. A screen recording made on a physical iPhone (iPhone 15 Pro, current iOS) is attached: it starts by launching the app and shows the main screen, the dial, the facts card, the place picker and the Why card.
+
+1. SCREEN RECORDING
+Attached to this submission (kairos-review-recording.mp4). There is no account registration, login, user-generated content or paid content in the app.
+
+2. PURPOSE AND AUDIENCE
+Kairos is a weather app for people who want to know what it feels like outside without reading a grid of numbers. It turns the forecast into a few plain words ("Crisp", "Sticky and rainy", "Light jacket weather") over a painting of the place in its current season, weather and time of day. The numbers are one tap away on the back of the card. It is for anyone who checks the weather to decide what to wear or whether to go out. It is free, with no ads.
+
+3. HOW TO USE IT
+- Launch the app and allow location (or decline and pick a place from the menu at the top left).
+- The large number is the feels-like temperature. Tap it to switch between F and C.
+- The words below describe how it feels. Tap the card to flip between plain words and numbers.
+- Turn the ring (the dial) to move through the next 24 hours. The words and the painting change with the hour.
+- On rainy or humid scenes, drag a finger across the screen to wipe the fog off the glass.
+- Tap the place name to choose another painted place (for example Manhattan or San Diego).
+- Tap "Why" to read the forecasters' explanation in plain words.
+- Tap "?" for how the feels-like temperature is worked out.
+No login details or sample files are needed.
+
+4. EXTERNAL SERVICES
+- Apple WeatherKit: all forecast data. The Apple Weather mark and legal link are on the main screen.
+- U.S. National Weather Service public API (api.weather.gov): the Area Forecast Discussion shown in the Why card. This is public-domain U.S. government text, shown in full with a link to weather.gov.
+- Apple Foundation Models framework (Apple Intelligence), on device: retells that discussion in everyday language. Nothing is sent to any third-party AI service.
+- Apple MapKit reverse geocoding: the name of the current place.
+There are no analytics, advertising, authentication or payment services.
+
+5. REGIONAL DIFFERENCES
+Weather, the dial, the words and the paintings work the same everywhere WeatherKit has data. The Why card depends on the U.S. National Weather Service, so it is available in the United States; elsewhere the card says the notes are not available for that place. The plain-words retelling needs a device with Apple Intelligence turned on; on other devices the card shows the forecasters' own summary instead.
+
+6. THIRD-PARTY MATERIAL
+The app is not in a regulated industry. The paintings are original artwork made by the developer for this app with an AI image-generation tool the developer is licensed to use; they are not taken from any third party. Weather data is used under the WeatherKit terms of the Apple Developer Program, with the required attribution. National Weather Service text is U.S. government public-domain material.
