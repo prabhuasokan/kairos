@@ -17,7 +17,11 @@ SRC = "footage/18_nyc_reveal_dial.mp4"
 
 # (from, to, speed) in the recording's own seconds. Below 1 plays slower.
 PIECES = [
-    (13.13, 23.73, 1.00),   # picks up where stage 2 stops: Now; 4 pm, rest; 6 pm, rest; 11 pm, stay
+    # One take; as in San Diego (stage 5), each rest is cut to about half a second by lifting a
+    # still stretch out of its middle.
+    (13.85, 16.15, 1.00),   # Now; round to 4 pm by 15.7, settles 15.9; Dreary rests
+    (17.25, 18.92, 1.00),   # ...then slowly to 6 pm, settles 18.67; Cool rests
+    (20.15, 21.90, 1.00),   # ...then on to 11 pm, settles 21.4; Crisp stays
 ]
 
 
