@@ -12,10 +12,13 @@ final class DemoReveal {
     /// When the reveal starts. Nil until the forecast is in, so nothing shows before then.
     private(set) var startDate: Date?
     private(set) var active = false
+    private var speed = 1.0
 
     private init() {
         #if DEBUG
         active = UserDefaults.standard.object(forKey: "demoReveal") != nil
+        let asked = UserDefaults.standard.double(forKey: "demoRevealSpeed")
+        if asked > 0 { speed = asked }
         #endif
     }
 
@@ -31,10 +34,28 @@ final class DemoReveal {
         #endif
     }
 
+    /// When each part comes in, in seconds. Parts a forecast doesn't have (the meaning, what's
+    /// coming) leave no gap: whatever is next simply follows on.
+    struct Cues {
+        var headline = 1.6, meaning = 2.6, trend = 3.1, card = 4.3, lines = 5.0, frame = 7.0
+    }
+
+    func cues(for felt: FeltWeather) -> Cues {
+        var c = Cues()
+        var t = c.headline + 1.0                       // the headline has rolled in
+        if felt.meaning != nil { c.meaning = t; t += 0.7 }
+        if felt.trend != nil { c.trend = t + 0.5; t = c.trend + 0.9 }
+        c.card = t + 0.3
+        c.lines = c.card + 0.7
+        c.frame = c.lines + Double(max(felt.facts.count - 1, 0)) * 0.26 + 0.7
+        return c
+    }
+
     /// 0 before `start` seconds into the reveal, easing to 1 over `over` seconds.
     func progress(at now: Date, start: Double, over: Double) -> Double {
         guard let startDate else { return 0 }
-        let u = min(1, max(0, (now.timeIntervalSince(startDate) - start) / over))
+        // `-demoRevealSpeed 1.6` plays the whole sequence that much faster.
+        let u = min(1, max(0, (now.timeIntervalSince(startDate) * speed - start) / over))
         return u * u * (3 - 2 * u)
     }
 

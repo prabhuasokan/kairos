@@ -5,6 +5,7 @@ struct FeltPanel: View {
     let felt: FeltWeather
 
     var body: some View {
+        let cue = DemoReveal.shared.cues(for: felt)      // filming only; unused otherwise
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(felt.headline)
@@ -14,7 +15,7 @@ struct FeltPanel: View {
                     .lineSpacing(-4)
                     .contentTransition(.opacity)
                     .fixedSize(horizontal: false, vertical: true)
-                    .rollIn(at: 1.6, over: 1.0)
+                    .rollIn(at: cue.headline, over: 1.0)
 
                 // What the word means, for anyone who's never heard "raw" used about weather.
                 if let meaning = felt.meaning {
@@ -23,7 +24,7 @@ struct FeltPanel: View {
                         .foregroundStyle(.white.opacity(0.82))
                         .contentTransition(.opacity)
                         .padding(.top, -4)
-                        .rollIn(at: 2.6, over: 0.7)
+                        .rollIn(at: cue.meaning, over: 0.7)
                 }
 
                 // What's coming.
@@ -38,16 +39,16 @@ struct FeltPanel: View {
                     .font(.system(.body, design: .serif))
                     .foregroundStyle(.white.opacity(0.9))
                     .contentTransition(.opacity)
-                    .rollIn(at: 3.1, over: 0.9)
+                    .rollIn(at: cue.trend, over: 0.9)
                 }
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel([felt.headline, felt.meaning, felt.trend].compactMap { $0 }.joined(separator: ". "))
 
             // Always there: the plain-talk front, the numbers one tap away.
-            FactsCard(facts: felt.facts)
+            FactsCard(facts: felt.facts, linesAt: cue.lines)
                 .padding(.top, 6)
-                .fadeIn(at: 4.3, over: 0.6)
+                .fadeIn(at: cue.card, over: 0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -67,6 +68,8 @@ struct FeltPanel: View {
 /// Same rows, same icons, same order on both sides. Tap to flip; the side you prefer is remembered.
 struct FactsCard: View {
     let facts: [FeltFact]
+    /// Filming only: when the first line rolls in.
+    var linesAt = 5.0
     @AppStorage("factsCardShowsNumbers") private var showsNumbers = false
 
     var body: some View {
@@ -105,7 +108,7 @@ struct FactsCard: View {
 
             ForEach(Array(facts.enumerated()), id: \.element) { i, fact in
                 // Filming only: each line rolls in in turn. Otherwise all are simply there.
-                let at = 5.0 + Double(i) * 0.26
+                let at = linesAt + Double(i) * 0.26
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Image(systemName: fact.symbol.isEmpty ? "circle" : fact.symbol)
                         .font(.subheadline)

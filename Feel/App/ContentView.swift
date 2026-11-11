@@ -74,6 +74,7 @@ struct ContentView: View {
 
     @ViewBuilder
     private func overlay(forecast f: Forecast, hour h: HourSample, felt: FeltWeather) -> some View {
+        let cue = reveal.cues(for: felt)      // filming only; unused otherwise
         VStack(alignment: .leading, spacing: 0) {
             // Where, and help
             HStack(alignment: .center, spacing: 8) {
@@ -118,7 +119,7 @@ struct ContentView: View {
                 .glassEffect(.regular.interactive(), in: .circle)
                 .accessibilityLabel("How Kairos works")
             }
-            .fadeIn(at: 7.0, over: 0.8)   // the frame comes last, with the dial
+            .fadeIn(at: cue.frame, over: 0.8)   // the frame comes last, with the dial
 
             // At a glance: how warm it feels, and the shape of the day
             // A diagonal stagger: the number top-left, the dial tucked in below it on the right,
@@ -134,7 +135,7 @@ struct ContentView: View {
                     Spacer(minLength: 0)
                     DayDial(hours: f.hours, latitude: f.latitude, longitude: f.longitude, timeZone: f.timeZone,
                             selected: $model.selectedIndex, size: 222)
-                        .fadeIn(at: 7.0, over: 0.8)   // last: the next shot plays with it
+                        .fadeIn(at: cue.frame, over: 0.8)   // last: the next shot plays with it
                 }
                 .padding(.top, -78)
                 .padding(.trailing, -10)
@@ -151,7 +152,7 @@ struct ContentView: View {
                 WeatherAttributionView(attribution: a)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 4)
-                    .fadeIn(at: 7.0, over: 0.8)
+                    .fadeIn(at: cue.frame, over: 0.8)
             }
         }
         .padding(.horizontal, 24)

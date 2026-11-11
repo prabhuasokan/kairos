@@ -20,9 +20,9 @@ LEAD = ("footage/18_nyc_reveal_dial.mp4", 24.0, 25.0)    # a second of the 11 pm
 CLOUDS = ("shots/o2_nyc_to_coast_1.mp4", 2.8, 10.0, 1.15)   # grey cloud, sun, cloud sea, coast
 MISSION = ("shots/o3_coast_to_mission_1.mp4", 0.0, 6.0, 1.15)
 SD = "footage/20_sd_reveal.mp4"
-SD_FIRST_TEXT = 6.40                # when 82 starts to roll in, in the recording
+SD_FIRST_TEXT = 5.95                # when 82 starts to roll in, in the recording
 SD_LEAD = 1.6                       # painting alone before that: dissolve, ease back, a breath
-SD_END = 15.1                       # frame and dial are in by +7.8
+SD_END = 10.95                      # played at 1.7x (-demoRevealSpeed): all in by +3.8, then a beat
 PULL = (0.2, 1.2)                   # the ease back to full screen: starts, lasts
 XF = dict(clouds=0.8, mission=0.4, app=0.6)
 
