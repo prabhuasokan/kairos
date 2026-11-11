@@ -18,7 +18,7 @@ SRC = "footage/22_sd_why.mp4"
 # (from, to) in the recording's own seconds.
 PIECES = [
     (14.20, 16.05),   # Soupy; the tap lands near 15.0; the card is up by 16.0
-    (19.42, 24.75),   # "Putting it in plain words…" for half a second; writing starts 19.7, last line in by 23.7
+    (19.12, 24.75),   # "Putting it in plain words…" for 0.8 seconds; writing starts 19.9, last line in by 23.7
 ]
 FADE = (0.15, 0.9)    # after the last line: wait this long, then fade to black over this long
 LAST_LINE = 23.67

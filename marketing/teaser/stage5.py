@@ -35,6 +35,7 @@ def main():
     cat = "".join(f"[p{i}]" for i in range(len(PIECES)))
     fc = ";".join(parts) + f";{cat}concat=n={len(PIECES)}:v=1:a=0,scale={size}:flags=lanczos,setsar=1,format=yuv420p"
     out = OUT / ("stage5.mp4" if full else "stage5_draft.mp4")
+    out.unlink(missing_ok=True)       # writing over an existing render can time out here
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(HERE / SRC), "-filter_complex", fc, "-an",
                     "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-movflags", "+faststart",
                     str(out)], check=True)

@@ -25,6 +25,5 @@ func card(_ text: String, size: CGFloat, weight: NSFont.Weight, tracking: CGFloa
     try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "frames/end/\(name).png"))
 }
 
-card("Not what the weather is.", size: 70, weight: .regular, tracking: 0.2, to: "1")
-card("What the weather is for.", size: 70, weight: .regular, tracking: 0.2, to: "2")
-card("Kairos", size: 168, weight: .light, tracking: 2, to: "3")
+card("What the weather feels like.", size: 70, weight: .regular, tracking: 0.2, to: "1")
+card("Kairos", size: 168, weight: .light, tracking: 2, to: "2")

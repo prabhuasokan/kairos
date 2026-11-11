@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Stage 7, the close: three cards of white serif text on black, one after the other.
-"Not what the weather is." / "What the weather is for." / "Kairos". Then black.
+"""Stage 7, the close: two cards of white serif text on black, one after the other.
+"What the weather feels like." then "Kairos". Then black.
 The cards are PNGs made by endcards.swift in the app's own typeface.
   python3 stage7.py           # half-size draft  -> out/stage7_draft.mp4
   python3 stage7.py full      # 1080x2348        -> out/stage7.mp4
@@ -16,9 +16,8 @@ W, H, FPS = 1080, 2348, 30
 LEAD = 0.5                    # black before the first line
 # (card, fade in, hold, fade out, black after)
 CARDS = [
-    ("frames/end/1.png", 0.7, 1.7, 0.6, 0.25),
-    ("frames/end/2.png", 0.7, 1.9, 0.6, 0.45),
-    ("frames/end/3.png", 1.1, 2.6, 1.4, 0.6),
+    ("frames/end/1.png", 0.7, 2.0, 0.6, 0.45),
+    ("frames/end/2.png", 1.1, 2.6, 1.4, 0.6),
 ]
 
 
