@@ -79,7 +79,7 @@ Kairos needs no account or sign-in.
 - If location access is declined, the app still works: pick a place from the menu at the top left.
 - The fog on rainy or humid scenes can be wiped away with a finger.
 
-## Screenshots (6.9", 1320 x 2868)
+## Screenshots (1206 x 2622, in `screenshots/upload/`, numbered in upload order)
 
 In `screenshots/`, in upload order:
 
