@@ -60,17 +60,24 @@ final class DemoReveal {
     }
 
     /// Filming only: `-demoDial <seconds after the forecast loads>` turns the dial by itself with
-    /// exact pacing. Round to 4 pm briskly and rest; slowly on to 6 pm and rest; on to 11 pm and stay.
+    /// exact pacing. Briskly round to the first stop and rest; slowly on to the second and rest;
+    /// on to the third and stay. `-demoDialStops 7,10,21` picks the stops (hours after now);
+    /// the legs always take the same time, however many hours they cross.
     func playDial(_ select: @escaping (Int) -> Void) async {
         #if DEBUG
         guard UserDefaults.standard.object(forKey: "demoDial") != nil else { return }
+        let asked = (UserDefaults.standard.string(forKey: "demoDialStops") ?? "")
+            .split(separator: ",").compactMap { Int($0) }
+        let stops = asked.count == 3 ? asked : [6, 8, 13]          // New York: 4 pm, 6 pm, 11 pm
         let pause = { (s: Double) in try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
         await pause(UserDefaults.standard.double(forKey: "demoDial"))
-        for i in 1...6 { select(i); await pause(0.17) }      // 10 am -> 4 pm
-        await pause(2.2)
-        for i in 7...8 { select(i); await pause(0.5) }       // -> 6 pm, slowly
-        await pause(1.9)
-        for i in 9...13 { select(i); await pause(0.32) }     // -> 11 pm
+        var at = 0
+        for (stop, (leg, rest)) in zip(stops, [(1.02, 2.2), (1.0, 1.9), (1.6, 0.0)]) {
+            let hours = Array((at + 1)...max(stop, at + 1))
+            for i in hours { select(i); await pause(leg / Double(hours.count)) }
+            await pause(rest)
+            at = stop
+        }
         #endif
     }
 

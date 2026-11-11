@@ -8,6 +8,7 @@ enum DemoForecast {
         switch name {
         case "rainyAfternoon": rainyAfternoon(timeZone: timeZone)
         case "clearDay": clearDay(timeZone: timeZone)
+        case "coastDay": coastDay(timeZone: timeZone)
         default: nil
         }
     }
@@ -48,6 +49,37 @@ enum DemoForecast {
                 sky: sky,
                 windFromDegrees: 200
             )
+        }
+    }
+
+    /// A Southern California day with some of everything: a warm clear day, a golden dusk, a mild
+    /// evening under broken cloud, then the marine layer rolling in for a foggy night and dawn.
+    private static func coastDay(timeZone: TimeZone) -> [HourSample] {
+        var cal = Calendar.current
+        cal.timeZone = timeZone
+        let now = Date()
+        let start = cal.dateInterval(of: .hour, for: now)!.start
+        let shift = Double(10 - cal.component(.hour, from: now)) * 3600
+        return (0..<25).map { i in
+            let real = start.addingTimeInterval(Double(i) * 3600 + shift)
+            let h = cal.component(.hour, from: real)
+            let sky: Sky
+            let air: Double
+            switch i {                       // hours after 10 am
+            case 0...5: sky = .clear; air = 27.0 + Double(min(i, 3)) * 0.8           // to 3 pm
+            case 6...8: sky = .clear; air = 25.0 - Double(i - 6) * 2.2               // 4 to 6 pm, dusk
+            case 9...10: sky = .partlyCloudy; air = 19.0 - Double(i - 9) * 0.8       // 7, 8 pm
+            case 11...13: sky = .cloudy; air = 17.0 - Double(i - 11) * 0.5           // 9 to 11 pm
+            case 14...21: sky = .fog; air = 15.0 - Double(min(i, 20) - 14) * 0.25    // midnight to 7 am
+            default: sky = .cloudy; air = 14.5 + Double(i - 22) * 1.2                // 8 to 10 am
+            }
+            let damp = sky == .fog ? 0.96 : sky == .cloudy ? 0.82 : sky == .partlyCloudy ? 0.65 : 0.32
+            return HourSample(
+                date: real, airC: air, humidity: damp,
+                windMS: sky == .fog ? 0.8 : 2.5, gustMS: sky == .fog ? 1.5 : 4.0,
+                cloudCover: sky == .fog || sky == .cloudy ? 1.0 : sky == .partlyCloudy ? 0.45 : 0.02,
+                uvIndex: (10...15).contains(h) && sky == .clear ? 6 : 0,
+                precipChance: 0, precipMMPerHour: 0, sky: sky, windFromDegrees: 270)
         }
     }
 
