@@ -8,7 +8,7 @@ struct FeltPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 8) {
-                reveal.text(felt.headline, at: 1.3, perSecond: 20)
+                reveal.text(felt.headline, at: 1.6, perSecond: 18)
                     .font(.system(size: headlineSize, weight: .regular, design: .serif))
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
@@ -18,7 +18,7 @@ struct FeltPanel: View {
 
                 // What the word means, for anyone who's never heard "raw" used about weather.
                 if let meaning = felt.meaning {
-                    reveal.text(meaning, at: 2.0, perSecond: 34)
+                    reveal.text(meaning, at: 2.6, perSecond: 30)
                         .font(.system(.title3, design: .serif).italic())
                         .foregroundStyle(.white.opacity(0.82))
                         .contentTransition(.opacity)
@@ -28,11 +28,11 @@ struct FeltPanel: View {
                 // What's coming.
                 if let trend = felt.trend {
                     Label {
-                        reveal.text(trend.capitalizedFirst, at: 2.2, perSecond: 30)
+                        reveal.text(trend.capitalizedFirst, at: 3.1, perSecond: 26)
                     } icon: {
                         Image(systemName: "arrow.right")
                             .font(.footnote.weight(.semibold))
-                            .opacity(reveal.opacity(at: 2.1, over: 0.2))
+                            .opacity(reveal.opacity(at: 3.0, over: 0.3))
                     }
                     .font(.system(.body, design: .serif))
                     .foregroundStyle(.white.opacity(0.9))
@@ -45,7 +45,7 @@ struct FeltPanel: View {
             // Always there: the plain-talk front, the numbers one tap away.
             FactsCard(facts: felt.facts)
                 .padding(.top, 6)
-                .opacity(reveal.opacity(at: 2.8, over: 0.5))
+                .opacity(reveal.opacity(at: 4.3, over: 0.6))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -104,17 +104,17 @@ struct FactsCard: View {
 
             ForEach(Array(facts.enumerated()), id: \.element) { i, fact in
                 // Filming only: each line types itself in turn. Otherwise all are simply there.
-                let at = 3.1 + Double(i) * 0.28
+                let at = 5.0 + Double(i) * 0.26
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Image(systemName: fact.symbol.isEmpty ? "circle" : fact.symbol)
                         .font(.subheadline)
                         .frame(width: 22)
                         .foregroundStyle(.white.opacity(0.7))
-                        .opacity(reveal.opacity(at: at - 0.1, over: 0.2))
+                        .opacity(reveal.opacity(at: at - 0.1, over: 0.3))
                     if numbers {
                         Text(fact.text).font(.subheadline)
                     } else {
-                        reveal.text(fact.plain, at: at, perSecond: 55)
+                        reveal.text(fact.plain, at: at, perSecond: 60)
                             .font(.system(.callout, design: .serif))
                             .fixedSize(horizontal: false, vertical: true)
                     }

@@ -87,12 +87,21 @@ final class DemoReveal {
     /// The text with only the letters typed so far visible; the rest keep their place, unseen.
     func text(_ s: String, at start: Double, perSecond: Double = 30) -> Text {
         guard active, t < .infinity else { return Text(s) }
+        // Each letter eases in over a few letters' worth of time, so the line arrives like ink
+        // spreading, not like keys being struck.
+        let soft = 4.0
         let typed = t.isFinite ? (t - start) * perSecond : 0
-        let n = Int(max(0, min(Double(s.count), typed)))
-        if n >= s.count { return Text(s) }
+        if typed >= Double(s.count) + soft { return Text(s) }
         var a = AttributedString(s)
-        let cut = a.index(a.startIndex, offsetByCharacters: n)
-        a[cut...].foregroundColor = .clear
+        var i = a.startIndex
+        var k = 0.0
+        while i < a.endIndex {
+            let next = a.index(i, offsetByCharacters: 1)
+            let o = min(1, max(0, (typed - k) / soft))
+            if o < 1 { a[i..<next].foregroundColor = o <= 0 ? .clear : .white.opacity(o * 0.9) }
+            i = next
+            k += 1
+        }
         return Text(a)
     }
 
