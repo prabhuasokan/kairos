@@ -50,8 +50,8 @@ weather,forecast,feels like,rain,temperature,humidity,wind,minimal,painting,NWS,
 
 ## URLs
 
-- Support URL: the public page built from `site/index.html`
-- Privacy Policy URL: the same site, `/privacy.html`
+- Support URL: https://prabhuasokan.github.io/kairos-site/
+- Privacy Policy URL: https://prabhuasokan.github.io/kairos-site/privacy.html
 - Marketing URL: optional, leave blank
 
 ## What's New (not shown for a first version)
