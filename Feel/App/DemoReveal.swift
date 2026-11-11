@@ -54,6 +54,36 @@ final class DemoReveal {
         #endif
     }
 
+    /// Where the filming-only wipe is touching the glass right now, in screen points.
+    private(set) var wipe: CGPoint?
+
+    /// Filming only: `-demoWipe <seconds after the forecast loads>` wipes the fog off the glass in
+    /// three easy strokes, like the side of a hand, at exactly the same pace every take.
+    func playWipe(in size: CGSize) async {
+        #if DEBUG
+        guard UserDefaults.standard.object(forKey: "demoWipe") != nil else { return }
+        try? await Task.sleep(for: .milliseconds(Int(UserDefaults.standard.double(forKey: "demoWipe") * 1000)))
+        let strokes = 3, each = 0.62, gap = 0.10
+        for k in 0..<strokes {
+            let y0 = size.height * (0.33 + 0.11 * Double(k))
+            let began = Date()
+            while true {
+                let u = min(1, Date().timeIntervalSince(began) / each)
+                let e = u * u * (3 - 2 * u)
+                let across = k % 2 == 0 ? e : 1 - e
+                let p = CGPoint(x: size.width * (0.08 + 0.84 * across),
+                                y: y0 + size.height * 0.035 * sin(u * .pi) + size.height * 0.05 * u)
+                // The glass remembers 64 touches; space them so all three strokes stay wiped.
+                if let last = wipe, hypot(last.x - p.x, last.y - p.y) < 18, u < 1 {} else { wipe = p }
+                if u >= 1 { break }
+                try? await Task.sleep(for: .milliseconds(8))
+            }
+            try? await Task.sleep(for: .milliseconds(Int(gap * 1000)))
+        }
+        wipe = nil
+        #endif
+    }
+
     /// The text with only the letters typed so far visible; the rest keep their place, unseen.
     func text(_ s: String, at start: Double, perSecond: Double = 30) -> Text {
         guard active, t < .infinity else { return Text(s) }

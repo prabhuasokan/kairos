@@ -53,7 +53,9 @@ struct ContentView: View {
         .task {
             await model.load()
             reveal.begin()
+            async let wiped: Void = reveal.playWipe(in: UIScreen.main.bounds.size)
             await reveal.playDial { model.selectedIndex = $0 }
+            await wiped
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.refreshIfStale() } }

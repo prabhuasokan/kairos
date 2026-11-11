@@ -28,6 +28,8 @@ struct GlassBackdrop: View {
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { trail.add($0.location) })
+            // Filming only: a scripted wipe feeds the same trail a finger would.
+            .onChange(of: DemoReveal.shared.wipe) { _, p in if let p { trail.add(p) } }
         }
         .ignoresSafeArea()
     }
