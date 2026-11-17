@@ -30,3 +30,8 @@ marketing/teaser/frames/home_screen.png
 marketing/teaser/frames/home_screen_safe.png
 marketing/teaser/music/
 marketing/appstore/review/*.mp4
+
+# Generated poster art and city preview images (large media)
+marketing/poster/out/
+marketing/chennai-preview/
+marketing/phoenix-preview/
