@@ -42,6 +42,15 @@ final class AppModel {
         Task { await load() }
     }
 
+    /// True when you've wandered: another place is picked, or the dial is turned off Now.
+    var isAwayFromHereAndNow: Bool { !placeChoice.isCurrent || selectedIndex != 0 }
+
+    /// Back to where you are, right now: like the recentre button on a map.
+    func returnToHereAndNow() {
+        selectedIndex = 0
+        choose(.current)
+    }
+
     private func describeHours() {
         guard let f = forecast else { felt = []; return }
         felt = f.hours.indices.map {

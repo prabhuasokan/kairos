@@ -37,12 +37,12 @@ PAINTED PLACES
 Every scene is a painting of where you are, in its season, weather and time of day. Rain runs down the glass. Wipe the fog away with your finger.
 
 WHY IT'S LIKE THIS
-Tap Why to read what the National Weather Service forecasters are saying about your area, retold in everyday language on your iPhone by Apple Intelligence. Their original notes are always there underneath.
+Tap Why to read what the official forecasters are saying about your area, retold in everyday language on your iPhone by Apple Intelligence. Their original notes are always there underneath.
 
 QUIET BY DESIGN
 No ads. No accounts. No tracking. Your location is used only to fetch your forecast.
 
-Weather data from Apple Weather. Forecaster notes from the U.S. National Weather Service; Why is available in the United States. The plain-words retelling needs an iPhone with Apple Intelligence turned on; other iPhones show the forecasters' own summary.
+Weather data from Apple Weather. Forecaster notes from the U.S. National Weather Service and, for Chennai, the India Meteorological Department; Why is available in the United States and in Chennai. The plain-words retelling needs an iPhone with Apple Intelligence turned on; other iPhones show the forecasters' own summary.
 
 ## Keywords (100)
 

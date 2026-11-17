@@ -49,11 +49,11 @@ enum DiscussionExplainer {
         guard canExplain else { return summary(d) }
 
         let instructions = """
-        You explain National Weather Service forecast discussions to people who are not weather experts. \
+        You explain official weather forecasters' notes to people who are not weather experts. \
         Write in plain, warm, everyday language with short sentences. \
         Never use jargon or abbreviations: no "trough", "ridge", "shortwave", "fropa", "QPF", "CAMs", "LLJ", \
         "advection", "boundary layer", "thermal gradient", "guidance", or model names. \
-        If an idea matters, say what it means in simple words (a "cold front" is the edge of cooler, drier air pushing in). \
+        \(d.origin == .imdChennai ? Self.indiaGuide : Self.usGuide) \
         Stay faithful to the discussion: never invent details, numbers or times it does not give. \
         Keep the forecasters' timing exactly (when something starts, peaks and ends), and describe warmth \
         the way they do (if they say mild or unseasonably warm, don't call it cool). \
@@ -63,7 +63,7 @@ enum DiscussionExplainer {
         var limit = 6000
         for _ in 0..<3 {
             let notes = String(plain(d.essentials).prefix(limit))
-            var prompt = "Here are today's forecast notes from the National Weather Service office for \(d.officeName).\n\n\(notes)\n\n"
+            var prompt = "Here are today's forecast notes from \(d.sourceName).\n\n\(notes)\n\n"
             if let feelsNow { prompt += "Right now in \(place) it feels \(feelsNow).\n\n" }
             prompt += "Explain it for someone in \(place): why the weather is the way it is, and what is expected to change."
 
@@ -96,6 +96,26 @@ enum DiscussionExplainer {
         }
         return summary(d)
     }
+
+    private static let usGuide = """
+        If an idea matters, say what it means in simple words (a "cold front" is the edge of cooler, drier air pushing in).
+        """
+
+    /// India's bulletins are terser and built around the sea: say what the storm words mean, and
+    /// keep to what each part of the bulletin actually says.
+    private static let indiaGuide = """
+        These notes are from India's weather department. Everyday weather words are fine: rain, thunderstorm, \
+        lightning, cyclone, monsoon. Say what the technical ones mean: a "depression" or "deep depression" is a \
+        large spinning storm over the sea that is weaker than a cyclone and can grow into one; a "cyclonic storm" \
+        is a cyclone; a "cyclonic circulation" is air slowly turning high above the ground; a "trough" is a long \
+        band of low pressure where cloud and rain gather. \
+        The reason for the weather must come only from the SYNOPSIS part: name the weather system, say roughly \
+        how far it is from Chennai if the notes say, where it is heading, and where and when it is expected to \
+        reach land. If there is no SYNOPSIS part, say only what the forecast says. Never give a reason for the \
+        temperature. Do not mention cold fronts, or cooler or drier air. \
+        The forecast is written one whole day at a time: use the day's name alone, such as "Wednesday", and never \
+        add "morning", "evening" or "night". Mention every day that carries a warning. Temperatures are in Celsius.
+        """
 
     /// Without the on-device model: the forecasters' own key points, with the jargon swapped out.
     static func summary(_ d: ForecastDiscussion) -> WhyStory {

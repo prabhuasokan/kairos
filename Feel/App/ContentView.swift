@@ -55,9 +55,11 @@ struct ContentView: View {
             reveal.begin()
             async let wiped: Void = reveal.playWipe(in: UIScreen.main.bounds.size)
             async let asked: Void = reveal.playWhy { showWhy = true }
+            async let turned: Void = reveal.playFlip()
             await reveal.playDial { model.selectedIndex = $0 }
             await wiped
             await asked
+            await turned
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.refreshIfStale() } }
@@ -102,6 +104,21 @@ struct ContentView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .glassEffect(.regular, in: .capsule)
                 }
+                // Back to here and now. Only there once you've picked another place or turned the dial.
+                if model.isAwayFromHereAndNow {
+                    Button {
+                        withAnimation(.snappy(duration: 0.3)) { model.returnToHereAndNow() }
+                    } label: {
+                        Image(systemName: "location.fill")
+                            .font(.footnote.weight(.semibold))
+                            .frame(width: 36, height: 36)
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(.regular.interactive(), in: .circle)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    .accessibilityLabel("Back to here and now")
+                    .accessibilityHint("Shows your current location at the current time")
+                }
                 // Why is it like this? The forecasters' notes, in plain words.
                 Button { showWhy = true } label: {
                     Text("Why")
@@ -132,6 +149,8 @@ struct ContentView: View {
                 .accessibilityLabel("How Kairos works")
             }
             .fadeIn(at: cue.frame, over: 0.8)   // the frame comes last, with the dial
+            .animation(.snappy(duration: 0.3), value: model.isAwayFromHereAndNow)
+            .sensoryFeedback(.impact(weight: .light), trigger: model.isAwayFromHereAndNow) { was, now in was && !now }
 
             // At a glance: how warm it feels, and the shape of the day
             // A diagonal stagger: the number top-left, the dial tucked in below it on the right,

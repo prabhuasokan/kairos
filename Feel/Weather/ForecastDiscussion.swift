@@ -14,10 +14,35 @@ struct ForecastDiscussion: Hashable {
     let issued: Date
     let rawText: String
     let sections: [Section]
+    /// Who wrote it: the US National Weather Service, or India's weather department for Chennai.
+    var origin: Origin = .nws
 
-    /// The same discussion on forecast.weather.gov, with the glossary links on.
+    enum Origin: Hashable { case nws, imdChennai }
+
+    /// The forecasters, as named to the reader and to the model.
+    var sourceName: String {
+        switch origin {
+        case .nws: "National Weather Service \(officeName)"
+        case .imdChennai: "India Meteorological Department, Chennai"
+        }
+    }
+
+    /// The same notes at their source.
     var webURL: URL {
-        URL(string: "https://forecast.weather.gov/product.php?site=NWS&issuedby=\(office)&product=AFD&format=ci&version=1&glossary=1&highlight=off")!
+        switch origin {
+        case .nws:
+            // forecast.weather.gov, with the glossary links on
+            URL(string: "https://forecast.weather.gov/product.php?site=NWS&issuedby=\(office)&product=AFD&format=ci&version=1&glossary=1&highlight=off")!
+        case .imdChennai:
+            IMDChennai.cityForecastURL
+        }
+    }
+
+    var linkLabel: String {
+        switch origin {
+        case .nws: "Open on weather.gov"
+        case .imdChennai: "Open the Chennai forecast (PDF)"
+        }
     }
 
     /// The parts that explain the weather people feel: summary, key messages and the
@@ -103,6 +128,7 @@ enum DiscussionService {
     private static var officeCache: [String: String] = [:]
 
     static func latest(latitude: Double, longitude: Double) async throws -> ForecastDiscussion {
+        if IMDChennai.covers(latitude: latitude, longitude: longitude) { return try await IMDChennai.latest() }
         let office = try await office(latitude: latitude, longitude: longitude)
 
         struct List: Decodable { struct Item: Decodable { let id: String }; let graph: [Item]

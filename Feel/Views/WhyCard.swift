@@ -22,9 +22,9 @@ struct WhyCard: View {
                 case .loading:
                     waiting("Reading the forecasters’ notes…")
                 case .notCovered:
-                    note("The National Weather Service writes these notes for places in the United States. There isn’t one for here.")
+                    note("Forecasters’ notes come from the U.S. National Weather Service, and from India’s weather department for Chennai. There isn’t one for here.")
                 case .failed:
-                    note("Couldn’t reach the National Weather Service just now. Try again in a little while.")
+                    note("Couldn’t reach the forecasters’ notes just now. Try again in a little while.")
                 case .ready(let d):
                     explanation(d)
                     raw(d)
@@ -122,7 +122,7 @@ struct WhyCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("In the forecasters’ words")
                             .font(.system(.headline, design: .serif))
-                        Text("National Weather Service \(d.officeName) · \(issued(d.issued))")
+                        Text("\(d.sourceName) · \(issued(d.issued))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -145,7 +145,7 @@ struct WhyCard: View {
             }
 
             Link(destination: d.webURL) {
-                Label("Open on weather.gov", systemImage: "arrow.up.right")
+                Label(d.linkLabel, systemImage: "arrow.up.right")
                     .font(.footnote.weight(.medium))
             }
             .padding(.top, 4)
