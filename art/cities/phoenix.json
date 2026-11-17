@@ -1,0 +1,36 @@
+{
+  "id": "phoenix",
+  "cityName": "Phoenix, Arizona, in the Sonoran Desert's Valley of the Sun",
+  "regions": [{ "lat": 33.4800, "lon": -112.0000, "radiusKm": 45 }],
+  "fallbacks": [],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain", "storm"],
+  "skyOverrides": {
+    "fog": "A desert dust haze: fine pale dust hangs in the dry air, the mountains fading to flat tan and lilac silhouettes, the sun a soft blurred disc, everything washed in warm sandy light. The haze must be clearly visible and dominant. Dry and warm, not a cold damp fog.",
+    "cloudy": "A rare high grey overcast over the desert: flat, soft, shadowless light, the colours of rock and cactus muted, the mountains dark under the cloud.",
+    "rain": "A rare desert rain: dark clouds dragging grey curtains of rain across the valley, wet red earth and dark glistening rock, cacti and creosote washed clean, puddles in the washes.",
+    "storm": "A monsoon thunderstorm over the desert: a towering anvil cloud, forked lightning striking beyond the mountains, curtains of rain and blowing dust sweeping across the valley, saguaros dark against the glow."
+  },
+
+  "seasons": {
+    "winter": "Winter in Phoenix, the pleasant season: mild sunny days and cool crisp nights, low golden light, very clear air, the desert a little greener after winter rain. Never snow in the city.",
+    "spring": "Spring in Phoenix: palo verde trees in clouds of yellow bloom, orange poppies and wildflowers on the desert floor, white flowers crowning the saguaros, warm bright days.",
+    "summer": "Summer in Phoenix: fierce dry heat, a white-hot sky, bleached rock and shimmering air, and in the afternoons tall monsoon clouds building over the mountains.",
+    "autumn": "Autumn in Phoenix: still warm and very dry, long golden evenings, sun-baked tan and rust desert, grey-green palo verde, creosote and saguaro. A desert: no fall colour, no forests."
+  },
+
+  "avoidExtra": "snow on the ground, lush green forests or leafy deciduous woods, wide green lawns, the ocean or beaches, Grand Canyon or Monument Valley scenery, cowboys or western clichés, and cartoonish cacti (saguaros are tall, with only a few upward arms).",
+
+  "vantages": [
+    "the long red camel-shaped ridge of Camelback Mountain rising over the low city, seen across an open desert wash",
+    "tall saguaro cacti on a rocky slope of South Mountain, the small downtown Phoenix skyline far below in the wide flat valley",
+    "the rounded red sandstone buttes of Papago Park with the opening of Hole-in-the-Rock, seen across a still desert pond edged with palms",
+    "the modest cluster of downtown Phoenix towers at the end of a wide, empty, palm-lined avenue with desert mountains beyond",
+    "Tempe Town Lake with the low concrete arches of the old Mill Avenue Bridge and rocky Hayden Butte behind",
+    "the jagged dark summit ridge of Piestewa Peak seen from a trail in the Phoenix Mountains Preserve",
+    "a desert garden of saguaro, organ pipe cactus, agave and barrel cactus with the red Papago buttes behind",
+    "a quiet street of low mid-century ranch houses with tall fan palms and orange trees, Camelback Mountain at the end of it",
+    "the Arizona Canal running straight through the city, a gravel path and a line of tall palms beside the water, mountains on the horizon",
+    "a sandy wash in the McDowell Sonoran Preserve with saguaros, palo verde trees and rounded granite boulders, the McDowell Mountains behind"
+  ]
+}

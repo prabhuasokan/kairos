@@ -9,7 +9,7 @@ W=tools/words
 
 xcrun swiftc -O -o $W/out/words \
   Feel/Weather/Forecast.swift Feel/Feel/FeelModel.swift Feel/Feel/SolarPosition.swift \
-  Feel/Words/FeltLexicon.swift Feel/Words/FeltWeather.swift $W/main.swift
+  Feel/Words/FeltLexicon.swift Feel/Words/FeltWeather.swift Feel/Words/FeltPlainTalk.swift $W/main.swift
 
 for f in $W/data/*.json; do
   $W/out/words $f $W/out/$(basename $f)

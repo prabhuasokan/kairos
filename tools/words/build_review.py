@@ -10,7 +10,7 @@ import zoneinfo
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "out"
-ORDER = ["manhattan", "nyc", "lajolla", "sandiego", "sf", "bayarea"]
+ORDER = ["manhattan", "nyc", "lajolla", "sandiego", "sf", "bayarea", "phoenix", "chennai"]
 SLOTS = [7, 10, 13, 16, 19, 22]
 # frigid … scorching
 COLORS = ["#2b3a8c", "#3557b7", "#4a7fd0", "#6aa3dd", "#93c1e4", "#bfe0d9",

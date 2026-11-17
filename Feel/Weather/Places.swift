@@ -21,12 +21,16 @@ struct Place: Identifiable, Hashable {
               latitude: 40.6782, longitude: -73.9442, timeZoneID: "America/New_York"),
         Place(id: "sf", name: "San Francisco", subtitle: "California",
               latitude: 37.7620, longitude: -122.4400, timeZoneID: "America/Los_Angeles"),
-        Place(id: "bayarea", name: "Sunnyvale", subtitle: "Palo Alto · Mountain View · South Bay",
+        Place(id: "bayarea", name: "Bay Area", subtitle: "Palo Alto · Mountain View · Sunnyvale",
               latitude: 37.3688, longitude: -122.0363, timeZoneID: "America/Los_Angeles"),
         Place(id: "lajolla", name: "La Jolla", subtitle: "San Diego coast",
               latitude: 32.8450, longitude: -117.2650, timeZoneID: "America/Los_Angeles"),
         Place(id: "sandiego", name: "San Diego", subtitle: "Downtown and inland",
               latitude: 32.7157, longitude: -117.1611, timeZoneID: "America/Los_Angeles"),
+        Place(id: "phoenix", name: "Phoenix", subtitle: "Arizona · Valley of the Sun",
+              latitude: 33.4484, longitude: -112.0740, timeZoneID: "America/Phoenix"),
+        Place(id: "chennai", name: "Chennai", subtitle: "Tamil Nadu, India",
+              latitude: 13.0475, longitude: 80.2824, timeZoneID: "Asia/Kolkata"),
     ]
 }
 

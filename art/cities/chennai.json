@@ -1,0 +1,35 @@
+{
+  "id": "chennai",
+  "cityName": "Chennai, Tamil Nadu, on the Bay of Bengal coast of south India",
+  "regions": [{ "lat": 13.0500, "lon": 80.2300, "radiusKm": 32 }],
+  "fallbacks": [],
+
+  "skies": ["clear", "partlyCloudy", "cloudy", "fog", "rain", "storm"],
+  "skyOverrides": {
+    "fog": "A warm haze: thick humid air lies over everything like a pale milky veil, the horizon and distant buildings dissolving into soft glowing light, the sun a dim disc. The haze must be clearly visible and dominant. Warm and tropical, not a cold fog.",
+    "rain": "Monsoon rain: warm rain falling in long sheets, streets and sand flooded and mirror-wet, palms and rain trees dripping, low dark clouds rolling in from the sea.",
+    "storm": "A monsoon thunderstorm coming in off the Bay of Bengal: towering dark bruised clouds, coconut palms bent by the wind, driving rain, a distant glow of lightning over the sea."
+  },
+
+  "seasons": {
+    "winter": "Chennai's mild winter, the kindest weather of its year: soft clear light, a light sea breeze, trees lush and green after the rains. Tropical and warm, never cold: no bare trees, no coats, no snow.",
+    "spring": "Chennai's hot season building: fierce bright sun, a bleached pale sky, hard short shadows, dry dusty ground, gulmohar trees flowering flame red and copper-pod trees in yellow.",
+    "summer": "High summer in Chennai: hot and very humid, a hazy white-gold sky, the afternoon sea breeze moving the palms, tall clouds building toward evening, trees a dusty deep green.",
+    "autumn": "The northeast monsoon in Chennai, its rainy season: everything washed and deep green, rain trees, banyans and coconut palms heavy with water, puddles on red earth, big cloud banks over the Bay of Bengal, thick warm air. Tropical and evergreen: no fall colour at all."
+  },
+
+  "avoidExtra": "autumn leaves or fall colour, bare winter trees, snow, mountains or hills (Chennai is flat and coastal), north-Indian architecture such as onion domes or the Taj Mahal, crowds, and detailed figures or faces on temple towers (suggest the carvings loosely with colour and brushwork).",
+
+  "vantages": [
+    "Marina Beach, unmistakably: the tall red-and-white banded Marina lighthouse standing prominent above the beach, the long white surf line of the Bay of Bengal rolling in along one side, a few colourful wooden fishing boats drawn up on the very wide pale sand, and behind it the palm-lined seafront promenade with the red domed Indo-Saracenic university buildings",
+    "the tall, many-tiered painted gopuram of Kapaleeshwarar Temple in Mylapore, seen across the still water of its temple tank",
+    "the red brick clock tower and Gothic arcades of Chennai Central railway station, seen across a wide open road",
+    "the row of white bowstring arches of Napier Bridge over the mouth of the Cooum river",
+    "Elliot's Beach in Besant Nagar, the small white arched Schmidt memorial standing alone on the sand",
+    "the slender white neo-Gothic spire of San Thome Basilica above low rooftops and palms, seen from the beach road",
+    "an old banyan tree and shaded paths in the Theosophical Society gardens by the Adyar river",
+    "wooden fishing boats pulled up on the sand beside a low fishing hamlet, coconut palms behind and the sea beyond",
+    "a quiet Mylapore lane of old houses with tiled roofs, pillared verandas and a big rain tree arching over the street",
+    "the red domes and minarets of the Madras High Court rising above the trees of George Town"
+  ]
+}

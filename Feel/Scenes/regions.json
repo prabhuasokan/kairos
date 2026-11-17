@@ -11,6 +11,17 @@
     "fallbacks": []
   },
   {
+    "id": "chennai",
+    "regions": [
+      {
+        "lat": 13.05,
+        "lon": 80.23,
+        "radiusKm": 32
+      }
+    ],
+    "fallbacks": []
+  },
+  {
     "id": "lajolla",
     "regions": [
       {
@@ -78,6 +89,17 @@
     "fallbacks": [
       "manhattan"
     ]
+  },
+  {
+    "id": "phoenix",
+    "regions": [
+      {
+        "lat": 33.48,
+        "lon": -112.0,
+        "radiusKm": 45
+      }
+    ],
+    "fallbacks": []
   },
   {
     "id": "sandiego",

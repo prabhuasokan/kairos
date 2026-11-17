@@ -20,6 +20,8 @@ REGIONS = [
     {"id": "sandiego", "name": "Greater San Diego (Mission Valley)", "lat": 32.7678, "lon": -117.1500, "tz": "America/Los_Angeles"},
     {"id": "sf", "name": "San Francisco", "lat": 37.7620, "lon": -122.4400, "tz": "America/Los_Angeles"},
     {"id": "bayarea", "name": "Peninsula / South Bay (Sunnyvale)", "lat": 37.3688, "lon": -122.0363, "tz": "America/Los_Angeles"},
+    {"id": "phoenix", "name": "Phoenix (Midtown)", "lat": 33.4484, "lon": -112.0740, "tz": "America/Phoenix"},
+    {"id": "chennai", "name": "Chennai (Mylapore)", "lat": 13.0368, "lon": 80.2676, "tz": "Asia/Kolkata"},
 ]
 
 FIELDS = ["temperature_2m", "relative_humidity_2m", "wind_speed_10m", "wind_gusts_10m",
