@@ -97,6 +97,22 @@ final class DemoReveal {
         #endif
     }
 
+    /// True while a filmed glimpse of the numbers side of the card is showing.
+    private(set) var flipped = false
+
+    /// Filming only: `-demoFlip <seconds after the forecast loads>` turns the card over to its
+    /// numbers, rests there for half a second, and turns it back.
+    func playFlip() async {
+        #if DEBUG
+        guard UserDefaults.standard.object(forKey: "demoFlip") != nil else { return }
+        try? await Task.sleep(for: .milliseconds(Int(UserDefaults.standard.double(forKey: "demoFlip") * 1000)))
+        let turn = Animation.spring(response: 0.45, dampingFraction: 0.86)
+        withAnimation(turn) { flipped = true }
+        try? await Task.sleep(for: .milliseconds(950))      // the turn, then half a second
+        withAnimation(turn) { flipped = false }
+        #endif
+    }
+
     /// Where the filming-only wipe is touching the glass right now, in screen points.
     private(set) var wipe: CGPoint?
 

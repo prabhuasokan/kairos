@@ -70,9 +70,11 @@ struct FactsCard: View {
     let facts: [FeltFact]
     /// Filming only: when the first line rolls in.
     var linesAt = 5.0
-    @AppStorage("factsCardShowsNumbers") private var showsNumbers = false
+    @AppStorage("factsCardShowsNumbers") private var prefersNumbers = false
 
     var body: some View {
+        // Filming only: `flipped` shows the other side for a moment. Otherwise always false.
+        let showsNumbers = prefersNumbers != DemoReveal.shared.flipped
         ZStack {
             face(numbers: false)
                 .opacity(showsNumbers ? 0 : 1)
@@ -83,7 +85,7 @@ struct FactsCard: View {
         .rotation3DEffect(.degrees(showsNumbers ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
         .contentShape(Rectangle())
         .onTapGesture {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.82)) { showsNumbers.toggle() }
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.82)) { prefersNumbers.toggle() }
         }
         .sensoryFeedback(.selection, trigger: showsNumbers)
         .accessibilityElement(children: .ignore)
