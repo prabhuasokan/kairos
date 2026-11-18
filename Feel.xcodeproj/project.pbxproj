@@ -6,9 +6,48 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		FE000000000000000000002D /* KairosLive.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FE0000000000000000000020 /* KairosLive.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FE000000000000000000002A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FE0000000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FE0000000000000000000023;
+			remoteInfo = KairosLive;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FE000000000000000000002C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FE000000000000000000002D /* KairosLive.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		FE0000000000000000000001 /* Feel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Feel.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FE0000000000000000000020 /* KairosLive.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KairosLive.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		FE000000000000000000002E /* Exceptions for "KairosLive" folder in "KairosLive" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = FE0000000000000000000023 /* KairosLive */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		FE0000000000000000000002 /* Feel */ = {
@@ -16,9 +55,29 @@
 			path = Feel;
 			sourceTree = "<group>";
 		};
+		FE0000000000000000000021 /* KairosLive */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				FE000000000000000000002E /* Exceptions for "KairosLive" folder in "KairosLive" target */,
+			);
+			path = KairosLive;
+			sourceTree = "<group>";
+		};
+		FE0000000000000000000022 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		FE0000000000000000000025 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FE0000000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -33,6 +92,8 @@
 			isa = PBXGroup;
 			children = (
 				FE0000000000000000000002 /* Feel */,
+				FE0000000000000000000022 /* Shared */,
+				FE0000000000000000000021 /* KairosLive */,
 				FE0000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				FE0000000000000000000001 /* Feel.app */,
+				FE0000000000000000000020 /* KairosLive.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,6 +110,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		FE0000000000000000000023 /* KairosLive */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FE0000000000000000000027 /* Build configuration list for PBXNativeTarget "KairosLive" */;
+			buildPhases = (
+				FE0000000000000000000024 /* Sources */,
+				FE0000000000000000000025 /* Frameworks */,
+				FE0000000000000000000026 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				FE0000000000000000000021 /* KairosLive */,
+				FE0000000000000000000022 /* Shared */,
+			);
+			name = KairosLive;
+			packageProductDependencies = (
+			);
+			productName = KairosLive;
+			productReference = FE0000000000000000000020 /* KairosLive.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		FE0000000000000000000006 /* Feel */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FE0000000000000000000010 /* Build configuration list for PBXNativeTarget "Feel" */;
@@ -55,13 +140,16 @@
 				FE0000000000000000000007 /* Sources */,
 				FE0000000000000000000003 /* Frameworks */,
 				FE0000000000000000000008 /* Resources */,
+				FE000000000000000000002C /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				FE000000000000000000002B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				FE0000000000000000000002 /* Feel */,
+				FE0000000000000000000022 /* Shared */,
 			);
 			name = Feel;
 			packageProductDependencies = (
@@ -83,6 +171,9 @@
 					FE0000000000000000000006 = {
 						CreatedOnToolsVersion = 27.2;
 					};
+					FE0000000000000000000023 = {
+						CreatedOnToolsVersion = 27.2;
+					};
 				};
 			};
 			buildConfigurationList = FE0000000000000000000011 /* Build configuration list for PBXProject "Feel" */;
@@ -100,11 +191,19 @@
 			projectRoot = "";
 			targets = (
 				FE0000000000000000000006 /* Feel */,
+				FE0000000000000000000023 /* KairosLive */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		FE0000000000000000000026 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FE0000000000000000000008 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -115,6 +214,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		FE0000000000000000000024 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FE0000000000000000000007 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,7 +230,65 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		FE000000000000000000002B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FE0000000000000000000023 /* KairosLive */;
+			targetProxy = FE000000000000000000002A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		FE0000000000000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = A5G8YV5M4R;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KairosLive/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kairos;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.prabhuasokan.kairos.live;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		FE0000000000000000000029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				DEVELOPMENT_TEAM = A5G8YV5M4R;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KairosLive/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kairos;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.prabhuasokan.kairos.live;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		FE0000000000000000000012 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -188,6 +352,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Kairos;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.weather";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Kairos uses your location to show the weather where you are. It never leaves your device except to fetch the forecast.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -220,6 +385,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Kairos;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.weather";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Kairos uses your location to show the weather where you are. It never leaves your device except to fetch the forecast.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -241,6 +407,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		FE0000000000000000000027 /* Build configuration list for PBXNativeTarget "KairosLive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FE0000000000000000000028 /* Debug */,
+				FE0000000000000000000029 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		FE0000000000000000000010 /* Build configuration list for PBXNativeTarget "Feel" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -41,6 +41,56 @@ struct WeatherKitProvider: ForecastProvider {
     }
 }
 
+// MARK: - Live: the next hour, minute by minute
+
+extension WeatherKitProvider {
+    /// Minute-by-minute precipitation for the next hour. Nil where Apple doesn't offer it
+    /// (it's regional) or when it can't be reached; the walk card simply doesn't appear then.
+    static func minutes(at location: CLLocation) async -> MinuteRain? {
+        let result: WeatherKit.Forecast<MinuteWeather>?
+        do { result = try await WeatherService.shared.weather(for: location, including: .minute) }
+        catch {
+            #if DEBUG
+            NSLog("Kairos minutes: unavailable. %@", "\(error)")
+            #endif
+            return nil
+        }
+        guard let f = result else {
+            #if DEBUG
+            NSLog("Kairos minutes: none offered here")
+            #endif
+            return nil
+        }
+        let now = Date()
+        let mins = Array(f.forecast.filter { $0.date > now.addingTimeInterval(-60) }.prefix(60))
+        guard mins.count >= 30, let first = mins.first else { return nil }
+        let rates = mins.map { m -> Double in
+            m.precipitationChance < 0.3 ? 0 : (mmPerHour(m.precipitationIntensity) * 10).rounded() / 10
+        }
+        // What's falling, by the most common kind among the wet minutes.
+        let kinds = mins.filter { $0.precipitationChance >= 0.3 }.map(\.precipitation)
+        let counts = Dictionary(kinds.map { ($0, 1) }, uniquingKeysWith: +)
+        let kind: MinuteRain.Kind = switch counts.max(by: { $0.value < $1.value })?.key {
+        case .snow: .snow
+        case .sleet, .mixed: .sleet
+        case .hail: .hail
+        default: .rain
+        }
+        #if DEBUG
+        let wettest = mins.max { $0.precipitationIntensity.value < $1.precipitationIntensity.value }
+        NSLog("Kairos minutes: %@", "\(mins.count) from \(first.date), wettest \(String(describing: wettest?.precipitationIntensity)) "
+              + "chance \(wettest?.precipitationChance ?? 0), max chance \(mins.map(\.precipitationChance).max() ?? 0)")
+        #endif
+        return MinuteRain(start: first.date, rates: rates, kind: kind)
+    }
+
+    /// WeatherKit gives minute intensity as a speed in its own "mm/h" unit. Going through metres
+    /// per second keeps it right whatever unit it arrives in (1 mm/h = 1 / 3,600,000 m/s).
+    static func mmPerHour(_ m: Measurement<UnitSpeed>) -> Double {
+        max(0, m.converted(to: .metersPerSecond).value * 3_600_000)
+    }
+}
+
 extension Sky {
     init(_ c: WeatherCondition) {
         switch c {

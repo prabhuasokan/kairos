@@ -5,6 +5,7 @@ struct ContentView: View {
     @State private var showHelp = false
     @State private var showPlaces = false
     @State private var showWhy = false
+    @State private var showRain = false
     @Environment(\.scenePhase) private var scenePhase
     /// Filming only; shows everything at once unless a debug build asks for the type-on reveal.
     private var reveal: DemoReveal { .shared }
@@ -45,6 +46,12 @@ struct ContentView: View {
                 .presentationBackground(.thickMaterial)
             }
         }
+        .sheet(isPresented: $showRain) {
+            RainSheet(model: model)
+                .presentationDetents([.height(490), .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(.thickMaterial)
+        }
         .sheet(isPresented: $showHelp) {
             HowFeelWorksView(attribution: model.attribution)
                 .presentationDragIndicator(.visible)
@@ -62,7 +69,11 @@ struct ContentView: View {
             await turned
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.refreshIfStale() } }
+            if phase == .active {
+                Task { await model.refreshIfStale() }
+                // Rain whose hour is over leaves the lock screen.
+                if let a = RainLive.current, a.content.state.rain.end < Date() { Task { await RainLive.end() } }
+            }
         }
     }
 
@@ -178,6 +189,13 @@ struct ContentView: View {
             // How it feels
             FeltPanel(felt: felt)
                 .padding(.bottom, 10)
+
+            // What the rain is doing, when there's rain somewhere in the next hour.
+            if model.showsRain, let rain = model.minuteRain {
+                RainStrip(rain: rain) { showRain = true }
+                    .padding(.bottom, 8)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
 
             if let a = model.attribution {
                 WeatherAttributionView(attribution: a)

@@ -108,5 +108,25 @@ enum DemoForecast {
                 sky: .clear, windFromDegrees: 270)
         }
     }
+
+    /// Staged next hours for the walk card: `-demoMinutes pourThenDry`, `drizzleAllHour`, `dryHour`.
+    static func minutes(named name: String) -> MinuteRain? {
+        let start = Calendar.current.dateInterval(of: .minute, for: Date())!.start
+        var rates: [Double] = []
+        for m in 0..<60 {
+            let x = Double(m)
+            switch name {
+            case "pourThenDry":
+                // Pouring, easing from minute 20, dry by 28: the hour drawn in the concept pictures.
+                if m < 20 { rates.append(11 + 2 * sin(x * 1.7)) }
+                else if m < 28 { rates.append(2.4 * (28 - x) / 8) }
+                else { rates.append(0) }
+            case "drizzleAllHour": rates.append(1.0 + 0.4 * sin(x / 5))
+            case "dryHour": rates.append(0)
+            default: return nil
+            }
+        }
+        return MinuteRain(start: start, rates: rates.map { ($0 * 10).rounded() / 10 })
+    }
 }
 #endif

@@ -13,6 +13,37 @@ final class AppModel {
     var selectedIndex = 0
     private(set) var lastLoaded: Date?
 
+    /// The next hour, minute by minute, where you are. Nil for picked places and where Apple
+    /// doesn't offer it.
+    private(set) var minuteRain: MinuteRain?
+    private var minutesLoaded: Date?
+
+    /// The rain strip shows only when it has something to say: where you are, at Now, with rain
+    /// somewhere in what's left of the hour it covers.
+    var showsRain: Bool {
+        guard placeChoice.isCurrent, selectedIndex == 0, let r = minuteRain,
+              r.end.timeIntervalSinceNow > 10 * 60 else { return false }
+        return r.hasRain(from: r.nowIndex())
+    }
+
+    /// Minutes go stale fast; fetch again when the sheet is opened and they're over five minutes old.
+    func refreshMinutes() async {
+        guard placeChoice.isCurrent, let f = forecast else { return }
+        if let last = minutesLoaded, Date().timeIntervalSince(last) < 5 * 60 { return }
+        await loadMinutes(at: CLLocation(latitude: f.latitude, longitude: f.longitude))
+    }
+
+    private func loadMinutes(at loc: CLLocation) async {
+        var m = await WeatherKitProvider.minutes(at: loc)
+        #if DEBUG
+        if let demo = UserDefaults.standard.string(forKey: "demoMinutes") { m = DemoForecast.minutes(named: demo) }
+        #endif
+        // You may have picked another place while this was on its way.
+        guard placeChoice.isCurrent else { return }
+        minuteRain = m
+        minutesLoaded = Date()
+    }
+
     private let location = LocationProvider()
     private let live: ForecastProvider = WeatherKitProvider()
     private let sample: ForecastProvider = SampleProvider()
@@ -118,6 +149,13 @@ final class AppModel {
         describeHours()
         selectedIndex = min(selectedIndex, max(0, hours.count - 1))
         lastLoaded = Date()
+
+        // The next hour, minute by minute, arrives on its own: the screen never waits for it.
+        if choice.isCurrent {
+            Task { await loadMinutes(at: loc) }
+        } else {
+            minuteRain = nil
+        }
     }
 }
 
