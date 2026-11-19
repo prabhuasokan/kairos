@@ -54,7 +54,21 @@ weather,forecast,feels like,rain,temperature,humidity,wind,minimal,painting,NWS,
 - Privacy Policy URL: https://prabhuasokan.github.io/kairos-site/privacy.html
 - Marketing URL: optional, leave blank
 
-## What's New (not shown for a first version)
+## What's New
+
+### 1.2
+
+Rain, minute by minute.
+
+When rain is on the way, Kairos now says what it's doing and when it changes: "Pouring until 5:12. Then drizzle, dry by 5:20." Tap it to see the next hour minute by minute, and drag along it to read any moment.
+
+Put it on your lock screen: rain on glass in the colour of the rain, the next three hours at a glance, and a tap to see what it'll be like in 30 minutes.
+
+Ask to be told when the rain eases or stops, and Kairos will let you know, even if the app is closed.
+
+New on the ? page: what a millimetre of rain an hour actually feels like.
+
+### 1.0
 
 The first version of Kairos.
 
@@ -78,6 +92,7 @@ Kairos needs no account or sign-in.
 - The "Why" button fetches the public Area Forecast Discussion from the U.S. National Weather Service (api.weather.gov) for the current place and retells it with the on-device Foundation Models framework. Outside the United States, or on a device without Apple Intelligence, the card says so or shows the forecasters' own summary instead.
 - If location access is declined, the app still works: pick a place from the menu at the top left.
 - The fog on rainy or humid scenes can be wiped away with a finger.
+- Rain, minute by minute (1.2): when Apple Weather's minute forecast shows rain in the next hour, a strip appears at the bottom of the main screen. Tap it for the hour, minute by minute. "Show on lock screen" starts a Live Activity; its buttons (Now, In 30 min, and a reminder for when the rain eases or stops) work from the lock screen. The reminder is a local notification and asks for notification permission the first time. If it isn't raining where you test, the strip does not appear; Apple's minute forecast is available in the United States and some other countries.
 
 ## Screenshots (1206 x 2622, in `screenshots/upload/`, numbered in upload order)
 
