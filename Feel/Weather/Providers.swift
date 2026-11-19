@@ -80,6 +80,7 @@ extension WeatherKitProvider {
         let wettest = mins.max { $0.precipitationIntensity.value < $1.precipitationIntensity.value }
         NSLog("Kairos minutes: %@", "\(mins.count) from \(first.date), wettest \(String(describing: wettest?.precipitationIntensity)) "
               + "chance \(wettest?.precipitationChance ?? 0), max chance \(mins.map(\.precipitationChance).max() ?? 0)")
+        NSLog("Kairos minutes rates: %@", rates.map { String(format: "%.1f", $0) }.joined(separator: " "))
         #endif
         return MinuteRain(start: first.date, rates: rates, kind: kind)
     }

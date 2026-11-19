@@ -70,7 +70,11 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                Task { await model.refreshIfStale() }
+                Task {
+                    await model.refreshIfStale()
+                    await model.refreshMinutes()     // the next hour changes faster than the day
+                    await model.syncReminder()       // iOS may have rung it while we were away
+                }
                 // Rain whose hour is over leaves the lock screen.
                 if let a = RainLive.current, a.content.state.rain.end < Date() { Task { await RainLive.end() } }
             }
@@ -190,11 +194,14 @@ struct ContentView: View {
             FeltPanel(felt: felt)
                 .padding(.bottom, 10)
 
-            // What the rain is doing, when there's rain somewhere in the next hour.
-            if model.showsRain, let rain = model.minuteRain {
-                RainStrip(rain: rain) { showRain = true }
-                    .padding(.bottom, 8)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            // What the rain is doing, only while there's rain in the next hour. Checked every
+            // minute, so the strip leaves on its own once the rain has passed.
+            TimelineView(.everyMinute) { _ in
+                if model.showsRain, let rain = model.minuteRain {
+                    RainStrip(rain: rain, reminder: model.reminder, metric: model.units == .metric) { showRain = true }
+                        .padding(.bottom, 8)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
             }
 
             if let a = model.attribution {

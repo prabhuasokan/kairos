@@ -9,14 +9,37 @@ just says plainly what the rain is doing and when that changes. Everything below
 verdicts like "Soaked in 3 minutes", walk setup and Earlier/Later buttons is superseded.
 
 What the prototype does now:
-- **Main screen:** a one-line strip, only when rain falls somewhere in the next hour where you are,
-  at Now: "Pouring until 10:01 · Then drizzle, dry by 10:09." Dry hours look exactly as before.
+- **Main screen:** a one-line strip, only when rain falls somewhere in the next hour, at Now, for
+  whichever place you're looking at (current location or a painted place): "Pouring until 10:01 · Then drizzle, dry by 10:09." Dry hours look exactly as before.
 - **The hour (tap the strip):** the same status in large type, the Dry to Pouring scale, sixty minute
   bars with a marker. Drag the marker to any minute: "At 10:05 · Drizzle until 10:09 · Then dry."
   Buttons: **Tell me when it's dry** and **Show on lock screen**.
-- **Lock screen:** status, detail, the hour with a now marker, and one button: "Tell me when it's dry
-  · 10:09", which becomes "I'll tell you at 10:09" (tap to cancel). It goes stale when it's dry or the
-  hour ends ("Dry since 10:09, as forecast"). iOS caps it at about 160 points tall.
+- **Lock screen:** status, detail, the hour with a marker, and three buttons (2026-11-18):
+  **Now** and **In 30 min** switch which moment the whole card shows (words, glass and colours;
+  if it's dry by then the rain goes away and the card turns gold), and a reminder bell:
+  **Eases 10:01** while it's raining hard (rings when it drops to drizzle or lighter) or
+  **Stops 10:09** once it's light. Tap again to cancel. It goes stale when it's dry or the hour ends
+  ("Dry since 10:09, as forecast"). iOS caps it at about 160 points tall.
+- **Three hours on the lock screen (2026-11-18):** the first hour minute by minute (Apple's minute
+  forecast only covers an hour), then two more hours from the hourly forecast. Bars cover 3 minutes
+  each, with faint ticks at each hour. Changes past the first hour are only known to the hour, so they
+  read "about 1:00" (or "~1:00" on buttons). The app's own hour view stays one hour, minute by minute.
+- **When there's nothing to wait for** (rain with no easing or stop in the span), the reminder button
+  is replaced by "No break for 3 hours" instead of disappearing.
+- **Reminders you can trust (2026-11-18):** the reminder is a notification iOS holds, so it rings
+  with Kairos killed (tested: set, killed the app, locked, it rang on time). The app reads it back
+  from iOS rather than remembering it, so after a restart the sheet and the strip still show it
+  (bell and time on the strip). It also shows while Kairos is open (iOS hides an app's own
+  notifications in the foreground unless asked). Each fresh forecast moves a pending reminder to the
+  new time; if the rain has already stopped, it rings right away. Debug staging for this:
+  `-demoMinutes stopsSoon` (rain that stops in two minutes).
+- **Limit:** with Kairos closed, nothing re-checks the forecast; the reminder rings at the time the
+  last forecast gave. Opening Kairos corrects it. Re-checking while closed would need background
+  refresh (unreliable timing) or a server.
+- **A scale on the bars (2026-11-18):** in the opened hour view only (the strip and the lock screen
+  stay clean): faint dashed lines at 0.5, 2.5 and 7.6 mm/hr (drizzle, rain, pouring), labelled in a
+  narrow right-hand column; in/hr for imperial. The ? page has a "How hard is it raining?" section
+  that explains mm/hr in everyday terms.
 - **Dynamic Island:** rain glyph and "dry 10:09" (or what's falling).
 - **Words:** `RainStatus` in `Shared/MinuteRain.swift`. A dry spell is at least 10 minutes (or dry to
   the end of the hour); a change only counts when it holds 3 minutes; with no dry spell it names the
@@ -26,6 +49,28 @@ What the prototype does now:
 - Code: `Shared/` (rules, Live Activity state and intents, bars; in both targets), `KairosLive/`
   (the extension), `Feel/Views/RainCard.swift`. Debug staging:
   `-demoMinutes pourThenDry | drizzleAllHour | dryHour`.
+
+## The lock-screen look: two styles to choose from (2026-11-18)
+
+Both colour the card by the rain's intensity, so you can tell how hard it's raining before reading:
+indigo for pouring, blue for rain, sky blue for drizzle, grey for mist, gold for dry. Every minute
+bar takes the colour of its own minute, so a downpour that clears reads as indigo fading to gold.
+
+![Style A: palette](images/001-style-a-palette.png)
+
+![Style B: rendered glass](images/001-style-b-glass.png)
+
+- **A · Palette:** a tinted card with a few drawn drops. Cleanest to read, quickest to build.
+- **B · Rendered glass:** the same palette over rain on glass with city lights behind, rendered in
+  Blender, one still per intensity (`images/glass/render_glass.py`; all five in
+  `images/glass/contact.png`). Richer, about half a day more, and readability needs tuning on the phone.
+- Neither can move: Live Activities are still pictures between updates. They can cross-fade when the
+  rain changes and the card updates.
+- **Decision (2026-11-18): Style B, built.** The five stills ship in `KairosLive/Assets.xcassets`
+  as JPEGs (40 to 130 KB each). The palette lives in `RainPalette` (`Shared/RainBars.swift`) and
+  colours the bars in the app too. On the dimmed always-on screen the card drops the photo and shows
+  the plain deep colour. To re-render the glass: run `render_glass.py` for each state, then convert to
+  JPEG into the matching imageset.
 
 ## What it is
 

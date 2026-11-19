@@ -10,6 +10,9 @@ struct MinuteRain: Codable, Hashable {
     /// already zero, so everything downstream can trust the numbers as they are.
     var rates: [Double]
     var kind: Kind = .rain
+    /// How many of the minutes are known to the minute. Past that (on the lock screen's three
+    /// hours) the series comes from the hourly forecast, and times are said as "about 1:00".
+    var exact: Int? = nil
 
     enum Kind: String, Codable, Hashable { case rain, snow, sleet, hail }
 
@@ -19,8 +22,24 @@ struct MinuteRain: Codable, Hashable {
     var end: Date { date(at: count) }
     func isWet(_ i: Int) -> Bool { rates[i] >= Self.dryBelow }
     func hasRain(from i: Int = 0) -> Bool { (max(0, i)..<count).contains { isWet($0) } }
+    /// Rain worth a line on the screen: at least drizzle at some point, or a few minutes of mist.
+    /// A trace of mist for a minute or two isn't news.
+    func isWorthMentioning(from i: Int = 0) -> Bool {
+        let rest = rates[min(max(0, i), count)...]
+        return rest.contains { $0 >= 0.5 } || rest.filter { $0 >= Self.dryBelow }.count >= 3
+    }
 
     func date(at i: Int) -> Date { start.addingTimeInterval(Double(i) * 60) }
+
+    /// "11:45" within the minute-by-minute part; "about 1:00" (or "~1:00" when short) after it.
+    func time(_ i: Int, short: Bool = false) -> String {
+        let c = RainClock.string(date(at: i))
+        return i < (exact ?? count) ? c : (short ? "~\(c)" : "about \(c)")
+    }
+    /// "this hour", or "for 3 hours" on the lock screen.
+    var span: String { count <= 60 ? "this hour" : "for \(Int((Double(count) / 60).rounded())) hours" }
+    /// "for the rest of the hour", or "through 1:57".
+    var toTheEnd: String { count <= 60 ? "for the rest of the hour" : "through \(RainClock.string(end))" }
     /// Which minute a moment falls in (may be negative or past the end).
     func index(of d: Date) -> Int { Int((d.timeIntervalSince(start) / 60).rounded(.down)) }
     /// The minute it is now, kept inside the hour.
@@ -84,14 +103,14 @@ struct RainStatus: Hashable {
 
         if lvl == 0 {
             guard let next = ((i + 1)..<rain.count).first(where: { rain.isWet($0) }) else {
-                return RainStatus(headline: "Dry for the rest of the hour", detail: "", level: 0, rate: 0, dryAt: i)
+                return RainStatus(headline: "Dry \(rain.toTheEnd)", detail: "", level: 0, rate: 0, dryAt: i)
             }
             let after = dryStart(rain, from: next)
             let peak = rain.rates[next..<(after ?? rain.count)].max() ?? 0
             let what = lower(rain.kind, level(peak))
-            let detail = after.map { "Then \(what) until \(clock(rain.date(at: $0)))." }
-                ?? "Then \(what) for the rest of the hour."
-            return RainStatus(headline: "Dry until \(clock(rain.date(at: next)))", detail: detail,
+            let detail = after.map { "Then \(what) until \(rain.time($0))." }
+                ?? "Then \(what) \(rain.toTheEnd)."
+            return RainStatus(headline: "Dry until \(rain.time(next))", detail: detail,
                               level: 0, rate: 0, dryAt: i)
         }
 
@@ -105,23 +124,23 @@ struct RainStatus: Hashable {
         let headline: String
         var detail: String
         if let eases {
-            headline = "\(words[lvl]) until \(clock(rain.date(at: eases)))"
+            headline = "\(words[lvl]) until \(rain.time(eases))"
             if let dry, dry == eases {
                 detail = "Then dry."
             } else if let dry {
-                detail = "Then \(lower(rain.kind, level(rain.rates[eases]))), dry by \(clock(rain.date(at: dry)))."
+                detail = "Then \(lower(rain.kind, level(rain.rates[eases]))), dry by \(rain.time(dry))."
             } else {
-                detail = "Then \(lower(rain.kind, level(rain.rates[eases]))). No dry spell this hour."
+                detail = "Then \(lower(rain.kind, level(rain.rates[eases]))). No dry spell \(rain.span)."
             }
         } else {
-            headline = i < 5 ? "\(words[lvl]) all hour" : "\(words[lvl]) through \(clock(rain.end))"
-            detail = "No dry spell this hour."
+            headline = i < 5 && rain.count <= 60 ? "\(words[lvl]) all hour" : "\(words[lvl]) through \(clock(rain.end))"
+            detail = "No dry spell \(rain.span)."
         }
         if dry == nil {
             // Without a break, say when it's lightest, so there's still something to plan by.
             let lightest = ((i + 1)..<rain.count).min { rain.rates[$0] < rain.rates[$1] }
             if let l = lightest, rain.rates[l] < r * 0.6 {
-                detail = "No dry spell this hour. Lightest around \(clock(rain.date(at: l)))."
+                detail = "No dry spell \(rain.span). Lightest around \(clock(rain.date(at: l)))."
             }
         }
         return RainStatus(headline: headline, detail: detail, level: lvl, rate: r, dryAt: dry)
@@ -137,4 +156,29 @@ enum RainClock {
         f.dateFormat = "h:mm"
         return f
     }()
+}
+
+/// The moment worth being told about: when heavy rain eases to drizzle or lighter, or when it
+/// stops. While it's pouring that's the easing; once it's light, it's the stop.
+struct RainTurn: Hashable {
+    let at: Int
+    let stops: Bool
+}
+
+extension RainStatus {
+    static func turn(_ rain: MinuteRain, from n: Int) -> RainTurn? {
+        guard rain.count > 0 else { return nil }
+        let i = min(max(0, n), rain.count - 1)
+        let lvl = level(rain.rates[i])
+        guard lvl > 0 else { return nil }
+        let dry = dryStart(rain, from: i)
+        if lvl >= 3, let e = ((i + 1)..<rain.count).first(where: { j in
+            (j..<min(rain.count, j + 3)).allSatisfy { level(rain.rates[$0]) <= 2 }
+        }) {
+            // Easing into a few minutes of drizzle right before it stops is just "it stops".
+            if let d = dry, d - e <= 3 { return RainTurn(at: d, stops: true) }
+            return RainTurn(at: e, stops: false)
+        }
+        return dry.map { RainTurn(at: $0, stops: true) }
+    }
 }

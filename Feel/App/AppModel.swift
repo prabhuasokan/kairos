@@ -18,30 +18,86 @@ final class AppModel {
     private(set) var minuteRain: MinuteRain?
     private var minutesLoaded: Date?
 
-    /// The rain strip shows only when it has something to say: where you are, at Now, with rain
-    /// somewhere in what's left of the hour it covers.
+    /// The rain strip shows only when it has something to say: at Now, with rain somewhere in
+    /// what's left of the hour it covers. For wherever you're looking, current location or a
+    /// painted place.
     var showsRain: Bool {
-        guard placeChoice.isCurrent, selectedIndex == 0, let r = minuteRain,
+        guard selectedIndex == 0, let r = minuteRain,
               r.end.timeIntervalSinceNow > 10 * 60 else { return false }
-        return r.hasRain(from: r.nowIndex())
+        return r.isWorthMentioning(from: r.nowIndex())
+    }
+
+    /// The lock screen's three hours: this hour minute by minute, then two more from the hourly
+    /// forecast (known only to the hour, so the words say "about 1:00" there).
+    var threeHourRain: MinuteRain? {
+        guard var r = minuteRain, let f = forecast else { return minuteRain }
+        let exact = r.count
+        for m in exact..<180 {
+            let d = r.date(at: m)
+            guard let h = f.hours.last(where: { $0.date <= d }), d < h.date.addingTimeInterval(3600) else { break }
+            r.rates.append(h.precipChance < 0.3 ? 0 : (h.precipMMPerHour * 10).rounded() / 10)
+        }
+        r.exact = exact
+        return r
+    }
+
+    /// The reminder iOS is holding for when the rain eases or stops. Read back from iOS, so it's
+    /// still shown after the app has been killed.
+    private(set) var reminder: PendingReminder?
+
+    func syncReminder() async {
+        reminder = await RainReminder.pending()
+    }
+
+    func setReminder(_ turn: RainTurn, in rain: MinuteRain) async {
+        if let at = await RainReminder.schedule(rain: rain, turn: turn) {
+            reminder = PendingReminder(at: at, stops: turn.stops)
+        }
+        await RainLive.update { $0.reminderAt = self.reminder?.at; $0.reminderStops = turn.stops }
+    }
+
+    func cancelReminder() async {
+        RainReminder.cancel()
+        reminder = nil
+        await RainLive.update { $0.reminderAt = nil }
+    }
+
+    /// A fresh forecast moves a pending reminder to the new time, so it rings when the rain
+    /// actually eases or stops, not when an older forecast said it would.
+    private func keepReminderCurrent() async {
+        guard let p = await RainReminder.pending(), let rain = threeHourRain else { reminder = nil; return }
+        let now = rain.nowIndex()
+        if let t = RainStatus.turn(rain, from: now) {
+            let at = rain.date(at: t.at)
+            if abs(at.timeIntervalSince(p.at)) > 60 || t.stops != p.stops {
+                await setReminder(t, in: rain)
+                return
+            }
+        } else if RainStatus.level(rain.rates[now]) == 0 {
+            // It has already stopped, sooner than forecast: say so now rather than later.
+            await setReminder(RainTurn(at: min(now + 1, rain.count - 1), stops: true), in: rain)
+            return
+        }
+        reminder = p
     }
 
     /// Minutes go stale fast; fetch again when the sheet is opened and they're over five minutes old.
     func refreshMinutes() async {
-        guard placeChoice.isCurrent, let f = forecast else { return }
+        guard let f = forecast else { return }
         if let last = minutesLoaded, Date().timeIntervalSince(last) < 5 * 60 { return }
-        await loadMinutes(at: CLLocation(latitude: f.latitude, longitude: f.longitude))
+        await loadMinutes(at: CLLocation(latitude: f.latitude, longitude: f.longitude), for: placeChoice)
     }
 
-    private func loadMinutes(at loc: CLLocation) async {
+    private func loadMinutes(at loc: CLLocation, for choice: PlaceChoice) async {
         var m = await WeatherKitProvider.minutes(at: loc)
         #if DEBUG
         if let demo = UserDefaults.standard.string(forKey: "demoMinutes") { m = DemoForecast.minutes(named: demo) }
         #endif
         // You may have picked another place while this was on its way.
-        guard placeChoice.isCurrent else { return }
+        guard choice == placeChoice else { return }
         minuteRain = m
         minutesLoaded = Date()
+        await keepReminderCurrent()
     }
 
     private let location = LocationProvider()
@@ -151,11 +207,8 @@ final class AppModel {
         lastLoaded = Date()
 
         // The next hour, minute by minute, arrives on its own: the screen never waits for it.
-        if choice.isCurrent {
-            Task { await loadMinutes(at: loc) }
-        } else {
-            minuteRain = nil
-        }
+        minuteRain = nil
+        Task { await loadMinutes(at: loc, for: choice) }
     }
 }
 

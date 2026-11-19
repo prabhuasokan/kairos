@@ -19,6 +19,10 @@ struct HowFeelWorksView: View {
                     section("Words that carry more", note: "When several things combine into one familiar feeling, Kairos uses the word people already say.") {
                         compounds
                     }
+                    section("How hard is it raining?",
+                            note: "Rain is measured in millimetres an hour: how deep it would stand on flat ground if none of it drained away.") {
+                        rainScale
+                    }
                     section("How the words are chosen") { steps }
                     numbersNote
                     sources
@@ -142,6 +146,74 @@ struct HowFeelWorksView: View {
                 .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.08)))
                 .accessibilityElement(children: .combine)
             }
+        }
+    }
+
+    // MARK: Rain
+
+    private struct RainStep: Identifiable {
+        let id: String
+        let range: String
+        let level: Int
+        let feel: String
+    }
+
+    private static let rainSteps: [RainStep] = [
+        RainStep(id: "Mist", range: "under 0.5 mm/hr  ·  0.02 in/hr", level: 1,
+                 feel: "Fine enough to hang in the air. Your glasses fog before your coat gets wet."),
+        RainStep(id: "Drizzle", range: "0.5 to 2.5 mm/hr  ·  up to 0.1 in/hr", level: 2,
+                 feel: "You feel it on your face. A short walk leaves you speckled, not soaked."),
+        RainStep(id: "Rain", range: "2.5 to 7.6 mm/hr  ·  up to 0.3 in/hr", level: 3,
+                 feel: "Proper rain. Puddles gather and you want an umbrella."),
+        RainStep(id: "Pouring", range: "over 7.6 mm/hr  ·  0.3 in/hr", level: 4,
+                 feel: "It bounces off the pavement. Without cover you're soaked in minutes."),
+    ]
+
+    private var rainScale: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            // One picture for the number itself.
+            VStack(alignment: .leading, spacing: 6) {
+                Text("1 mm an hour")
+                    .font(.system(.title3, design: .serif))
+                Text("A layer of water as thin as a credit card, built up over an hour. On a square metre of patio that's a full litre: one big bottle of water.")
+                    .font(.system(.subheadline, design: .serif))
+                    .foregroundStyle(.primary.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.white.opacity(0.06), in: .rect(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.08)))
+
+            ForEach(Self.rainSteps) { r in
+                HStack(alignment: .top, spacing: 12) {
+                    Capsule()
+                        .fill(RainPalette.bright[r.level])
+                        .frame(width: 4, height: 44)
+                        .padding(.top, 3)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(r.id).font(.system(.title3, design: .serif))
+                            Spacer(minLength: 8)
+                            Text(r.range)
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        Text(r.feel)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+
+            Text("When you open the next hour, its dashed lines sit at these same steps, so a bar above the 7.6 line is pouring.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

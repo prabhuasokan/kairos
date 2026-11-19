@@ -5,34 +5,47 @@ import ActivityKit
 /// that changes. Tap for the whole hour.
 struct RainStrip: View {
     let rain: MinuteRain
+    var reminder: PendingReminder? = nil
+    var metric: Bool = true
     let action: () -> Void
 
     var body: some View {
         let now = rain.nowIndex()
         let s = RainStatus.at(rain, now)
         Button(action: action) {
-            HStack(spacing: 14) {
-                RainBars(rain: rain, now: now, spacing: 1)
-                    .frame(width: 84, height: 24)
-                    .padding(.vertical, 4)
-                VStack(alignment: .leading, spacing: 1) {
+            // Words on top, the hour across the full width beneath, so both have room.
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(s.headline)
-                        .font(.system(.headline, design: .serif))
-                    if !s.detail.isEmpty {
-                        Text(s.detail)
-                            .font(.caption)
-                            .opacity(0.75)
+                        .font(.system(.title3, design: .serif))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 0)
+                    if let reminder {
+                        Label(RainClock.string(reminder.at), systemImage: "bell.fill")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .opacity(0.85)
+                            .fixedSize()
+                            .accessibilityLabel("Reminder set for \(RainClock.string(reminder.at))")
                     }
+                    Image(systemName: "chevron.up")
+                        .font(.caption.weight(.semibold))
+                        .opacity(0.6)
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.up")
-                    .font(.caption.weight(.semibold))
-                    .opacity(0.6)
+                if !s.detail.isEmpty {
+                    Text(s.detail)
+                        .font(.system(.subheadline, design: .serif).italic())
+                        .opacity(0.82)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .padding(.top, 2)
+                }
+                RainBars(rain: rain, now: now, spacing: 1.5)
+                    .frame(height: 24)
+                    .padding(.top, 10)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -47,7 +60,6 @@ struct RainSheet: View {
     let model: AppModel
     /// The minute being looked at; nil follows now.
     @State private var picked: Int?
-    @State private var reminderAt: Date?
     @State private var live = false
     @State private var note: String?
 
@@ -66,6 +78,7 @@ struct RainSheet: View {
         .foregroundStyle(.white)
         .task {
             await model.refreshMinutes()
+            await model.syncReminder()
             sync()
         }
     }
@@ -135,8 +148,10 @@ struct RainSheet: View {
     private func hour(_ rain: MinuteRain, marker i: Int, now: Int) -> some View {
         VStack(spacing: 8) {
             GeometryReader { g in
-                let step = g.size.width / CGFloat(max(rain.count, 1))
-                RainBars(rain: rain, marker: i, now: now)
+                let metric = model.units == .metric
+                let gutter = RainBars.gutter(RainBars.allGuides, metric: metric)
+                let step = (g.size.width - gutter) / CGFloat(max(rain.count, 1))
+                RainBars(rain: rain, marker: i, now: now, guides: RainBars.allGuides, metric: metric)
                     .contentShape(Rectangle())
                     .gesture(DragGesture(minimumDistance: 0).onChanged { d in
                         let m = Int((d.location.x / step).rounded(.down))
@@ -160,6 +175,7 @@ struct RainSheet: View {
                 Spacer(minLength: 0)
                 Text(RainClock.string(rain.end))
             }
+            .padding(.trailing, RainBars.gutter(RainBars.allGuides, metric: model.units == .metric))
             .font(.caption2.monospacedDigit())
             .foregroundStyle(.white.opacity(0.6))
 
@@ -172,18 +188,21 @@ struct RainSheet: View {
 
     @ViewBuilder
     private func buttons(_ rain: MinuteRain, now: Int) -> some View {
-        let dry = RainStatus.dryStart(rain, from: now)
+        let turn = RainStatus.turn(rain, from: now)
         HStack(spacing: 10) {
-            if let reminderAt {
-                pill("I'll tell you at \(RainClock.string(reminderAt))", systemImage: "bell.fill", filled: false) {
-                    DryReminder.cancel()
-                    self.reminderAt = nil
-                    Task { await RainLive.update { $0.reminderAt = nil } }
+            if let r = model.reminder {
+                pill("I'll tell you at \(RainClock.string(r.at))", systemImage: "bell.fill", filled: false) {
+                    Task { await model.cancelReminder() }
                 }
-            } else if let dry, dry > now, rain.isWet(now) || rain.hasRain(from: now) {
-                pill("Tell me when it's dry", filled: true) {
-                    Task { await remind(rain, at: dry) }
+            } else if let turn {
+                pill(turn.stops ? "Tell me when it stops" : "Tell me when it eases", filled: true) {
+                    Task { await remind(rain, turn: turn) }
                 }
+            } else if rain.isWet(now) {
+                Text("No break this hour")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
             if live {
                 pill("On lock screen", systemImage: "checkmark", filled: false) {
@@ -216,26 +235,27 @@ struct RainSheet: View {
 
     // MARK: Actions
 
-    private func remind(_ rain: MinuteRain, at dry: Int) async {
-        guard await DryReminder.allowed() else {
+    private func remind(_ rain: MinuteRain, turn: RainTurn) async {
+        guard await RainReminder.allowed() else {
             note = "Turn on notifications for Kairos to be told"
             return
         }
-        reminderAt = await DryReminder.schedule(rain: rain, at: dry)
-        let at = reminderAt
-        await RainLive.update { $0.reminderAt = at }
+        await model.setReminder(turn, in: rain)
     }
 
     private func showLive(_ rain: MinuteRain) async {
         await RainLive.end()
-        let state = RainActivityAttributes.ContentState(rain: rain, asOf: Date(), reminderAt: reminderAt)
+        let state = RainActivityAttributes.ContentState(rain: model.threeHourRain ?? rain, asOf: Date(),
+                                                        reminderAt: model.reminder?.at,
+                                                        reminderStops: model.reminder?.stops ?? true)
         do {
-            _ = try Activity.request(attributes: RainActivityAttributes(place: model.forecast?.place ?? ""),
+            _ = try Activity.request(attributes: RainActivityAttributes(place: model.forecast?.place ?? "",
+                                                                                metric: model.units == .metric),
                                      content: ActivityContent(state: state, staleDate: RainLive.staleDate(state)))
             live = true
-            note = "On your lock screen until it clears or the hour ends"
-            // So "Tell me when it's dry" on the lock screen can ring.
-            _ = await DryReminder.allowed()
+            note = "On your lock screen for the next three hours, or until it clears"
+            // So the reminder button on the lock screen can ring.
+            _ = await RainReminder.allowed()
         } catch {
             note = nil
             NSLog("Kairos: couldn't put the rain on the lock screen. %@", "\(error)")
@@ -247,10 +267,15 @@ struct RainSheet: View {
         let st = a.content.state
         if st.rain.end < Date() { Task { await RainLive.end() }; live = false; return }
         live = true
-        reminderAt = st.reminderAt.flatMap { $0 > Date() ? $0 : nil }
-        // Opening the app is a chance to bring the lock screen up to date.
-        if let fresh = model.minuteRain, fresh.start > st.rain.start {
-            Task { await RainLive.update { $0.rain = fresh } }
+        // Opening the app is a chance to bring the lock screen up to date, reminder included.
+        let fresh = model.threeHourRain
+        let reminder = model.reminder
+        Task {
+            await RainLive.update {
+                if let fresh, fresh.start > st.rain.start { $0.rain = fresh }
+                $0.reminderAt = reminder?.at
+                $0.reminderStops = reminder?.stops ?? true
+            }
         }
     }
 }

@@ -123,6 +123,8 @@ enum DemoForecast {
                 else { rates.append(0) }
             case "drizzleAllHour": rates.append(1.0 + 0.4 * sin(x / 5))
             case "dryHour": rates.append(0)
+            // Rain that stops two minutes from now: for testing the reminder end to end.
+            case "stopsSoon": rates.append(m < 3 ? 3.0 : 0)
             default: return nil
             }
         }
