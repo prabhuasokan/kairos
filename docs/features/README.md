@@ -4,7 +4,7 @@ Ideas we may build later, each written so it can be built straight from its page
 
 | # | Feature | Status | Added | In one line |
 |---|---------|--------|-------|-------------|
-| 001 | [Rain, minute by minute](001-rain-on-your-walk.md) | Shipping in 1.2 (submitted 2026-11-18) | 2026-11-17 | What the rain is doing in the next hour and when it stops, in the app and on the lock screen. |
+| 001 | [Rain, minute by minute](001-rain-on-your-walk.md) | Shipping in 1.2.1 (submitted 2026-11-18; replaced 1.2 in review) | 2026-11-17 | What the rain is doing in the next hour and when it stops, in the app and on the lock screen. |
 
 Status is one of: **Idea** (written up, not started), **Building**, **Shipped** (with the version), **Dropped** (with the reason).
 
