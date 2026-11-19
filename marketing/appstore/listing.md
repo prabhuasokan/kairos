@@ -56,6 +56,15 @@ weather,forecast,feels like,rain,temperature,humidity,wind,minimal,painting,NWS,
 
 ## What's New
 
+### 1.2.1
+
+Small fixes to the rain on your lock screen.
+
+- The Dynamic Island and lock screen no longer show a time that has already passed. Once the rain stops, they say so.
+- Opening Kairos brings the lock-screen card up to date, or clears it when the rain has gone.
+- The hour, minute by minute, keeps time while it's open.
+- If your phone is slow to find you, Kairos uses where you were last instead of another city.
+
 ### 1.2
 
 Rain, minute by minute.
