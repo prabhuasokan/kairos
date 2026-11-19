@@ -6,10 +6,15 @@ import MapKit
 /// except as the coordinate passed to the forecast request.
 @MainActor
 final class LocationProvider: NSObject, CLLocationManagerDelegate {
+    /// Only when there has never been a fix on this phone (and location is off or failing).
     static let fallback = CLLocation(latitude: 40.6782, longitude: -73.9442) // Brooklyn
 
     private let manager = CLLocationManager()
     private var continuation: CheckedContinuation<CLLocation, Never>?
+    /// Called when a real fix arrives after we had to answer with a stand-in, so the screen can
+    /// move to where you actually are.
+    var onLateFix: ((CLLocation) -> Void)?
+    private var answeredWithStandIn = false
 
     override init() {
         super.init()
@@ -17,10 +22,31 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
 
+    /// The best guess when a fresh fix is slow: iOS's own last fix, then the last one we saw,
+    /// and Brooklyn only if this phone has never had one.
+    private var standIn: CLLocation {
+        if let cached = manager.location { return cached }
+        let d = UserDefaults.standard
+        if d.object(forKey: "lastLat") != nil {
+            return CLLocation(latitude: d.double(forKey: "lastLat"), longitude: d.double(forKey: "lastLon"))
+        }
+        return Self.fallback
+    }
+
+    private func remember(_ loc: CLLocation) {
+        UserDefaults.standard.set(loc.coordinate.latitude, forKey: "lastLat")
+        UserDefaults.standard.set(loc.coordinate.longitude, forKey: "lastLon")
+    }
+
     func current() async -> CLLocation {
         switch manager.authorizationStatus {
-        case .denied, .restricted: return Self.fallback
+        case .denied, .restricted: return standIn
         default: break
+        }
+        // A fix from the last few minutes is as good as a new one, and instant.
+        if let cached = manager.location, -cached.timestamp.timeIntervalSinceNow < 5 * 60 {
+            remember(cached)
+            return cached
         }
         return await withCheckedContinuation { cont in
             continuation = cont
@@ -29,10 +55,13 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
             } else {
                 manager.requestLocation()
             }
-            // Don't hang the UI on a slow fix.
+            // Don't hang the UI on a slow fix: answer with the best guess, and correct it when
+            // the real fix lands.
             Task { [weak self] in
                 try? await Task.sleep(for: .seconds(6))
-                self?.finish(Self.fallback)
+                guard let self, self.continuation != nil else { return }
+                self.answeredWithStandIn = true
+                self.finish(self.standIn)
             }
         }
     }
@@ -54,7 +83,7 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         Task { @MainActor in
             switch manager.authorizationStatus {
             case .authorizedWhenInUse, .authorizedAlways: self.manager.requestLocation()
-            case .denied, .restricted: self.finish(Self.fallback)
+            case .denied, .restricted: self.finish(self.standIn)
             default: break
             }
         }
@@ -62,10 +91,18 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let loc = locations.last else { return }
-        Task { @MainActor in self.finish(loc) }
+        Task { @MainActor in
+            self.remember(loc)
+            if self.continuation != nil {
+                self.finish(loc)
+            } else if self.answeredWithStandIn {
+                self.answeredWithStandIn = false
+                self.onLateFix?(loc)
+            }
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in self.finish(Self.fallback) }
+        Task { @MainActor in self.finish(self.standIn) }
     }
 }

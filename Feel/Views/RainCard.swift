@@ -1,5 +1,6 @@
 import SwiftUI
 import ActivityKit
+import UIKit
 
 /// On the main screen, only when rain falls somewhere in the next hour: what it's doing and when
 /// that changes. Tap for the whole hour.
@@ -62,11 +63,14 @@ struct RainSheet: View {
     @State private var picked: Int?
     @State private var live = false
     @State private var note: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
             if let rain = model.minuteRain {
-                content(rain)
+                // Redrawn every minute, so "now", the words and the bars keep up with the clock
+                // even when the sheet is left open.
+                TimelineView(.everyMinute) { _ in content(rain) }
             } else {
                 Text("Minute-by-minute rain isn't available here yet.")
                     .font(.system(.title3, design: .serif))
@@ -80,6 +84,14 @@ struct RainSheet: View {
             await model.refreshMinutes()
             await model.syncReminder()
             sync()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Back from the lock screen: the card may have been ended or brought up to date.
+            guard phase == .active else { return }
+            Task {
+                await model.keepLiveCurrent()
+                sync()
+            }
         }
     }
 
@@ -167,7 +179,8 @@ struct RainSheet: View {
             }
 
             HStack {
-                Text("Now")
+                // The forecast can start a few minutes back; the white line marks now.
+                Text(now == 0 ? "Now" : RainClock.string(rain.start))
                 Spacer(minLength: 0)
                 Text(RainClock.string(rain.date(at: 20)))
                 Spacer(minLength: 0)
@@ -208,7 +221,7 @@ struct RainSheet: View {
                 pill("On lock screen", systemImage: "checkmark", filled: false) {
                     Task { await RainLive.end(); live = false; note = nil }
                 }
-            } else {
+            } else if rain.isWorthMentioning(from: now) {
                 pill("Show on lock screen", filled: false) {
                     Task { await showLive(rain) }
                 }
@@ -254,6 +267,9 @@ struct RainSheet: View {
                                      content: ActivityContent(state: state, staleDate: RainLive.staleDate(state)))
             live = true
             note = "On your lock screen for the next three hours, or until it clears"
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "demoIslandCycle") { Task { await IslandCycle.run() } }
+            #endif
             // So the reminder button on the lock screen can ring.
             _ = await RainReminder.allowed()
         } catch {
@@ -263,7 +279,11 @@ struct RainSheet: View {
     }
 
     private func sync() {
-        guard let a = RainLive.current else { live = false; return }
+        guard let a = RainLive.current else {
+            if live { note = nil }       // the card was ended while we were away
+            live = false
+            return
+        }
         let st = a.content.state
         if st.rain.end < Date() { Task { await RainLive.end() }; live = false; return }
         live = true
@@ -279,3 +299,28 @@ struct RainSheet: View {
         }
     }
 }
+
+#if DEBUG
+/// Filming only (`-demoIslandCycle YES`): once the rain is on the lock screen, step the live card
+/// through every mood — pouring, rain, drizzle, mist, dry — so the Dynamic Island can be filmed
+/// changing. Keeps running briefly after you leave the app.
+enum IslandCycle {
+    @MainActor static func run() async {
+        let app = UIApplication.shared
+        let task = app.beginBackgroundTask(withName: "island-cycle") {}
+        try? await Task.sleep(for: .seconds(2.5))        // time to go to the home screen
+        for _ in 0..<1 {
+            for rate in [11.0, 4.0, 1.2, 0.2, 0.0] {
+                await RainLive.update { st in
+                    st.rain = MinuteRain(start: Date().addingTimeInterval(-20), rates: Array(repeating: rate, count: 180),
+                                         kind: .rain, exact: 60)
+                    st.ahead = 0
+                    st.reminderAt = nil
+                }
+                try? await Task.sleep(for: .seconds(0.9))
+            }
+        }
+        app.endBackgroundTask(task)
+    }
+}
+#endif

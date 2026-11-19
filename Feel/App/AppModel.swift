@@ -81,6 +81,21 @@ final class AppModel {
         reminder = p
     }
 
+    /// The lock-screen card follows the latest forecast for its place: brought up to date while rain
+    /// is still coming, and taken away once it isn't, so it never sits there with old times.
+    func keepLiveCurrent() async {
+        guard let card = RainLive.current, card.attributes.place == forecast?.place else {
+            // A card whose whole span is over goes, whatever place it was for.
+            if let card = RainLive.current, card.content.state.rain.end < Date() { await RainLive.end() }
+            return
+        }
+        guard let rain = threeHourRain, rain.isWorthMentioning(from: rain.nowIndex()) else {
+            await RainLive.end()
+            return
+        }
+        await RainLive.update { $0.rain = rain }
+    }
+
     /// Minutes go stale fast; fetch again when the sheet is opened and they're over five minutes old.
     func refreshMinutes() async {
         guard let f = forecast else { return }
@@ -98,9 +113,11 @@ final class AppModel {
         minuteRain = m
         minutesLoaded = Date()
         await keepReminderCurrent()
+        await keepLiveCurrent()
     }
 
     private let location = LocationProvider()
+    private var lateFixHooked = false
     private let live: ForecastProvider = WeatherKitProvider()
     private let sample: ForecastProvider = SampleProvider()
 
@@ -162,6 +179,14 @@ final class AppModel {
         let timeZone: TimeZone
         switch choice {
         case .current:
+            if !lateFixHooked {
+                lateFixHooked = true
+                // Location was slow and we showed a best guess: move to the real place when it lands.
+                location.onLateFix = { [weak self] _ in
+                    guard let self, self.placeChoice.isCurrent else { return }
+                    Task { await self.load() }
+                }
+            }
             loc = await location.current()
             let found = await location.placeAndTimeZone(for: loc)
             name = found.name

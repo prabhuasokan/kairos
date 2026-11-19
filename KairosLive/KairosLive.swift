@@ -21,10 +21,12 @@ struct RainLiveActivity: Widget {
         } dynamicIsland: { context in
             let s = context.state
             let st = s.status
-            let accent = RainPalette.bright[st.level]
+            // Once its moment has passed the island speaks about now, never about a time already gone.
+            let lvl = context.isStale ? staleLevel(s) : st.level
+            let accent = RainPalette.bright[lvl]
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Image(systemName: symbol(s.rain.kind, level: st.level))
+                    Image(systemName: symbol(s.rain.kind, level: lvl))
                         .font(.title3)
                         .foregroundStyle(accent)
                         .padding(.leading, 6)
@@ -37,14 +39,18 @@ struct RainLiveActivity: Widget {
                         .padding(.trailing, 6)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(st.headline)
+                    Text(context.isStale ? staleHeadline(s) : st.headline)
                         .font(.system(.headline, design: .serif))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 8) {
-                        if !st.detail.isEmpty {
+                        if context.isStale {
+                            Text("Open Kairos for the next hour.")
+                                .font(.system(.footnote, design: .serif).italic())
+                                .foregroundStyle(.white.opacity(0.8))
+                        } else if !st.detail.isEmpty {
                             Text(st.detail)
                                 .font(.system(.footnote, design: .serif).italic())
                                 .foregroundStyle(.white.opacity(0.8))
@@ -53,19 +59,19 @@ struct RainLiveActivity: Widget {
                         RainBars(rain: s.rain, marker: s.now, now: s.now, spacing: 1, group: s.rain.count > 60 ? 3 : 1)
                             .frame(height: 24)
                             .padding(.horizontal, 4)
-                        RainButtons(state: s)
+                        if !context.isStale { RainButtons(state: s) }
                     }
                     .padding(.horizontal, 6)
                 }
             } compactLeading: {
-                Image(systemName: symbol(s.rain.kind, level: st.level))
+                Image(systemName: symbol(s.rain.kind, level: lvl))
                     .foregroundStyle(accent)
             } compactTrailing: {
-                Text(short(s))
+                Text(context.isStale ? RainStatus.scale(s.rain.kind)[lvl] : short(s))
                     .font(.caption2.weight(.semibold).monospacedDigit())
                     .foregroundStyle(accent)
             } minimal: {
-                Image(systemName: symbol(s.rain.kind, level: st.level))
+                Image(systemName: symbol(s.rain.kind, level: lvl))
                     .foregroundStyle(accent)
             }
             .keylineTint(accent)
@@ -81,6 +87,22 @@ private func symbol(_ k: MinuteRain.Kind, level: Int) -> String {
     case .sleet: return "cloud.sleet.fill"
     case .hail: return "cloud.hail.fill"
     }
+}
+
+/// After the card's moment has passed: what the hour it carries says about right now (dry once
+/// the hour has run out).
+private func staleLevel(_ s: RainActivityAttributes.ContentState) -> Int {
+    let i = s.rain.index(of: Date())
+    guard i >= 0, i < s.rain.count else { return 0 }
+    return RainStatus.level(s.rain.rates[i])
+}
+
+/// "Dry since 5:27, as forecast", or, when the hour simply ran out, a plain prompt.
+private func staleHeadline(_ s: RainActivityAttributes.ContentState) -> String {
+    if let d = RainStatus.at(s.rain, s.now).dryAt, s.rain.date(at: d) <= Date(), staleLevel(s) == 0 {
+        return "Dry since \(RainClock.string(s.rain.date(at: d))), as forecast"
+    }
+    return staleLevel(s) == 0 ? "Dry now" : "That forecast has run out"
 }
 
 /// A few characters for the compact island: "dry 9:52", or what's falling.

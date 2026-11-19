@@ -74,9 +74,9 @@ struct ContentView: View {
                     await model.refreshIfStale()
                     await model.refreshMinutes()     // the next hour changes faster than the day
                     await model.syncReminder()       // iOS may have rung it while we were away
+                    await model.keepLiveCurrent()    // and the lock-screen card may have gone out of date
                 }
-                // Rain whose hour is over leaves the lock screen.
-                if let a = RainLive.current, a.content.state.rain.end < Date() { Task { await RainLive.end() } }
+                // The lock-screen card is brought up to date (or taken away) when the minutes load.
             }
         }
     }
