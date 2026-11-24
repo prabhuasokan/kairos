@@ -72,6 +72,10 @@ struct MoonSheet: View {
         .sensoryFeedback(.selection, trigger: Int((hours / 6).rounded()))
         .onChange(of: calendar.startOfDay(for: date), initial: true) { _, start in refresh(day: start) }
         .task {
+            #if DEBUG
+            // Filming and tuning: `-moonHours 38` opens the sheet that many hours from now.
+            if UserDefaults.standard.object(forKey: "moonHours") != nil { hours = UserDefaults.standard.double(forKey: "moonHours") }
+            #endif
             sea = await Ocean.sea(latitude: latitude, longitude: longitude)
             seaChecked = true
         }
@@ -167,6 +171,12 @@ struct MoonSheet: View {
                     .lineLimit(1)
                     .padding(.leading, 4)
                 VStack(spacing: 0) {
+                    // The sea itself, as it is at the chosen moment.
+                    SeaScene(swell: swell?.swell, tideMetres: (tides.height(at: date) ?? 0) * 0.3048,
+                             wetMetres: recentHighWater(tides) * 0.3048,
+                             moon: MoonMath.moment(at: date, latitude: latitude, longitude: longitude),
+                             sunAltitude: SolarPosition.elevation(at: date, latitude: latitude, longitude: longitude))
+                        .frame(height: 230)
                     swellRow
                     ForEach(sea.storms) { s in
                         line
@@ -191,7 +201,8 @@ struct MoonSheet: View {
                         warnings
                     }
                 }
-                .background(.white.opacity(0.08), in: .rect(cornerRadius: 18))
+                .background(.white.opacity(0.08))
+                .clipShape(.rect(cornerRadius: 18))
             }
         } else if seaChecked {
             row(symbol: "water.waves.slash", tint: .gray, title: "No open sea nearby",
@@ -326,6 +337,15 @@ struct MoonSheet: View {
                 .padding(.bottom, 8)
                 .accessibilityHidden(true)
         }
+    }
+
+    /// How high the water has stood in the last eight hours, in feet: the rocks below that are still wet.
+    private func recentHighWater(_ tides: Tides) -> Double {
+        var top = tides.height(at: date) ?? 0
+        for step in 1...16 {
+            if let h = tides.height(at: date.addingTimeInterval(-Double(step) * 1800)) { top = max(top, h) }
+        }
+        return top + 1.0          // waves splash a little higher than the still water
     }
 
     /// Warnings in force at the chosen moment, or starting within two days of it.

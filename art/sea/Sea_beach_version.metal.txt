@@ -1,0 +1,351 @@
+#include <metal_stdlib>
+#include <SwiftUI/SwiftUI_Metal.h>
+using namespace metal;
+
+// The beach under the moon: one ray-traced picture per pixel, per frame.
+//
+// A camera stands still a little above a sloping beach, looking along it with the sea on the
+// right, so the waterline crosses the picture on a diagonal. The place itself carries the numbers:
+//   the tide          how much sand is showing: the waterline climbs and falls along the slope
+//   earlier tides     a band of wet sand up to where the water recently reached, still mirroring the sky
+//   wave height       how tall the swell stands up and how hard it breaks
+//   wave period       how far apart the lines of swell are, and how often they arrive
+//   the moon          its place, phase and strength (or the sun by day), on the water and the wet sand
+// Lengths are metres. x is right, y is up, z is ahead.
+
+struct SeaP {
+    float time;
+    float hs;            // significant wave height offshore
+    float period;        // seconds between crests
+    float4 phase;        // where each swell train is in its cycle (kept by the app, so a change of
+                         // period while the dial turns doesn't make the sea jump)
+    float level;         // tide: water level above the lowest tide
+    float wet;           // how high the water recently reached
+    float3 light;        // towards the moon (or sun)
+    float3 lightCol;     // its colour times its strength
+    float3 zenith, horizon, deep;
+    float stars;
+    float disc;          // 0 nothing in the sky, 1 moon, 2 sun
+    float3 phaseDir;     // moon: where the sun is, seen from the moon's face
+};
+
+// What the water is doing at one spot.
+struct SeaW {
+    float height;        // the water's surface
+    float sand;          // the sand under it
+    float crest;         // 0...1: on the ridge of a wave
+    float trail;         // 0...1: just behind a ridge, where broken water is left
+    float surf;          // 0...1: inside the zone where waves break
+};
+
+// MARK: Noise
+
+static float sea_hash(float2 p) {
+    p = fract(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+static float sea_noise(float2 p) {
+    float2 i = floor(p), f = fract(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(sea_hash(i), sea_hash(i + float2(1, 0)), u.x),
+               mix(sea_hash(i + float2(0, 1)), sea_hash(i + float2(1, 1)), u.x), u.y);
+}
+
+static float sea_fbm(float2 p) {
+    float v = 0.0, a = 0.5;
+    for (int i = 0; i < 4; i++) { v += a * sea_noise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+    return v;
+}
+
+// MARK: The beach
+
+constant float2 sea_seaward = float2(0.643, 0.766);     // out to sea: ahead and to the right
+constant float2 sea_along = float2(-0.766, 0.643);      // along the shore, away to the left
+constant float sea_slope = 0.14;                        // the beach face drops 14 cm a metre
+constant float sea_lowWater = 24.0;                     // the lowest tide's waterline, metres seaward of the camera
+
+/// Height of the sand. The face slopes evenly into the sea; behind it a flatter berm, then dunes.
+static float sea_sand(float2 p, bool fine) {
+    float d = dot(p, sea_seaward), a = dot(p, sea_along);
+    // The face eases into the flatter berm without a crease.
+    float over = log(1.0 + exp((d - 2.0) * 0.5)) / 0.5, under = log(1.0 + exp((2.0 - d) * 0.5)) / 0.5;
+    float h = sea_slope * (sea_lowWater - 2.0 - over) + 0.05 * under;
+    // Dunes behind, and slow cusps along the shore so the waterline wanders.
+    h += smoothstep(-6.0, -34.0, d) * (2.0 + 3.2 * sea_noise(p * 0.055 + 3.0));
+    h += 0.16 * (sea_noise(float2(a * 0.045, d * 0.02)) - 0.5);
+    if (fine) h += 0.007 * sea_noise(p * float2(1.1, 0.35)) + 0.0025 * sea_noise(p * 7.0);
+    return h;
+}
+
+// MARK: The water
+
+constant float sea_per[4] = {1.00, 0.88, 1.13, 0.78};   // each train's period, against the forecast one
+constant float sea_wt[4] = {1.00, 0.60, 0.50, 0.35};    // and its share of the height
+
+/// How much the swell grows as it slows in the shallows: long-period swell most of all.
+static float sea_grow(float T) { return clamp(1.0 + 0.07 * (T - 6.0), 1.0, 2.0); }
+
+static SeaW sea_water(float2 p, SeaP s, int octaves, float grain) {
+    SeaW w;
+    w.sand = sea_sand(p, false);
+    float depth = max(s.level - w.sand, 0.0);                 // still-water depth here
+    float a = dot(p, sea_along);
+    float breakDepth = max(1.05 * s.hs * sea_grow(s.period), 0.12);
+    w.surf = smoothstep(1.7 * breakDepth, 0.8 * breakDepth, depth);
+
+    // Swell. In shallow water a wave travels at the square root of (gravity x depth), so its
+    // crests bunch up towards the beach. On an even slope that sums to a simple square root.
+    float h = 0.0, ridge = 0.0, trail = 0.0;
+    float capped = min(depth, 9.0);
+    for (int i = 0; i < 4; i++) {
+        float T = s.period * sea_per[i];
+        float omega = 6.2832 / T;
+        float travel = 2.0 * omega * sqrt(capped / 9.81) / sea_slope
+                     + max(depth - 9.0, 0.0) / sea_slope * omega / sqrt(9.81 * 9.0);
+        float fi = float(i);
+        // Each train arrives a little off square, and its crest line is never quite straight.
+        float arg = travel + s.phase[i] + a * (0.006 * (fi - 1.2)) + 1.6 * sea_noise(float2(a * 0.012 + fi * 9.1, fi));
+        float c = 0.5 + 0.5 * sin(arg);
+        float amp = sea_wt[i] * s.hs / 3.72 * sea_grow(T);
+        // It rears up at the break point, then spends itself across the surf zone.
+        float stand = exp(-pow((depth - breakDepth) / (0.6 * breakDepth + 0.25), 2.0));
+        float envelope = smoothstep(0.0, 0.85 * breakDepth, depth) * (1.0 + 0.5 * stand);
+        float sharp = 1.6 + 1.6 * stand + clamp(amp * 0.25, 0.0, 0.8);
+        float peak = pow(c, sharp);
+        h += amp * envelope * (2.0 * peak - 1.0 + 0.26 * (sharp - 1.0));
+        ridge = max(ridge, peak * sea_wt[i]);
+        float behind = fmod(arg - 1.5708 + 62.832, 6.2832);       // how far behind the crest, in its cycle
+        trail = max(trail, sea_wt[i] * smoothstep(2.8, 0.15, behind));
+    }
+    w.crest = clamp(ridge * ridge, 0.0, 1.0);
+    w.trail = trail;
+
+    // Wind chop, fading out in the shallows.
+    float chop = 0.0, L = 13.0;
+    float amount = clamp(0.4 + 0.2 * s.hs, 0.4, 1.4) * smoothstep(0.0, 1.6, depth);
+    for (int i = 0; i < octaves; i++) {
+        float fi = float(i);
+        float ang = (sea_hash(float2(fi, 3.7)) - 0.5) * 2.2;
+        float2 dir = -sea_seaward * cos(ang) + sea_along * sin(ang);
+        float k = 6.2832 / L;
+        float fade = smoothstep(0.0, 1.0, L / (grain * 5.0) - 0.3);
+        float c = 0.5 + 0.5 * sin(dot(p, dir) * k + sqrt(9.81 * k) * s.time + fi * 1.7);
+        chop += L * 0.011 * amount * fade * (2.0 * pow(c, 1.4) - 1.0);
+        L *= 0.62;
+    }
+
+    // Swash: each wave sends a thin sheet up the sand, quick up and slow back.
+    float beat = 0.5 + 0.5 * sin(s.phase[0] + 1.3 + 2.2 * sea_noise(float2(a * 0.03, 1.7)));
+    float beat2 = 0.5 + 0.5 * sin(s.phase[1] + 4.0 + 2.2 * sea_noise(float2(a * 0.022, 8.3)));
+    float runup = min(0.10 + 0.20 * s.hs * sea_grow(s.period), 0.85) * (0.7 * pow(beat, 1.6) + 0.3 * pow(beat2, 1.6));
+    w.height = s.level + h + chop + runup * exp(-depth * 0.9);
+    return w;
+}
+
+/// The top of whatever is there: water, or sand where the water doesn't reach.
+static float sea_top(float2 p, SeaP s) {
+    SeaW w = sea_water(p, s, 2, 1.0);
+    return max(w.height, w.sand);
+}
+
+// MARK: Sky
+
+/// The sky without the disc itself: gradient, glow round the moon or sun, thin cloud, stars.
+static float3 sea_sky(float3 rd, SeaP s, bool withStars) {
+    float y = max(rd.y, 0.0);
+    float3 col = mix(s.horizon, s.zenith, pow(y, 0.42));
+    float towards = max(dot(rd, s.light), 0.0);
+    // The glow round the light: full strength for the moon, held back for the far brighter sun.
+    float3 glow = s.lightCol * min(1.0, 0.9 / max(s.lightCol.r, 0.01));
+    col += glow * (0.22 * pow(towards, 140.0) + 0.035 * pow(towards, 16.0) + 0.006 * pow(towards, 3.0));
+    // Cloud: a broken bank low over the sea, and thin veils above, lit on the side nearest the light.
+    float2 cp = rd.xz / (y + 0.14) * 1.25 + float2(s.time * 0.006, 0.0);
+    float veil = smoothstep(0.52, 0.92, sea_fbm(cp)) * smoothstep(0.0, 0.16, rd.y);
+    float bank = smoothstep(0.42, 0.78, sea_fbm(float2(atan2(rd.x, rd.z) * 3.2, rd.y * 22.0) + float2(s.time * 0.004, 2.0)))
+               * smoothstep(0.0, 0.03, rd.y) * smoothstep(0.17, 0.05, rd.y);
+    float cloud = max(veil * 0.5, bank * 0.8);
+    float3 cloudCol = s.horizon * 0.75 + glow * (0.04 + 0.5 * pow(towards, 6.0));
+    col = mix(col, cloudCol, cloud);
+    if (withStars && s.stars > 0.01) {
+        float2 sp = rd.xz / (rd.y + 0.35) * 46.0;
+        float2 cell = floor(sp);
+        float star = sea_hash(cell);
+        float2 at = fract(sp) - 0.5 - (float2(sea_hash(cell + 3.1), sea_hash(cell + 7.7)) - 0.5) * 0.7;
+        float twinkle = 0.7 + 0.3 * sin(s.time * (1.5 + star * 4.0) + star * 40.0);
+        float glint = smoothstep(0.975, 1.0, star) * smoothstep(0.11, 0.0, length(at)) * twinkle;
+        col += glint * s.stars * (1.0 - cloud) * smoothstep(0.02, 0.2, rd.y) * float3(0.9, 0.95, 1.0) * 1.8;
+    }
+    return col;
+}
+
+/// The moon (with its phase) or the sun, drawn into the sky.
+static float3 sea_disc(float3 rd, float3 col, SeaP s) {
+    if (s.disc < 0.5) return col;
+    float size = s.disc < 1.5 ? 0.030 : 0.018;                  // a touch larger than life
+    float3 right = normalize(cross(float3(0, 1, 0), s.light));
+    float3 up = cross(s.light, right);
+    float2 uv = float2(dot(rd, right), dot(rd, up)) / size;
+    float r2 = dot(uv, uv);
+    if (dot(rd, s.light) < 0.0 || r2 > 1.2) return col;
+    float edge = smoothstep(1.0, 0.86, r2);
+    if (s.disc > 1.5) return mix(col, s.lightCol * 14.0, edge);
+    float3 n = float3(uv, sqrt(max(1.0 - r2, 0.0)));
+    float lit = smoothstep(-0.03, 0.10, dot(n, s.phaseDir));
+    float seas = 0.55 + 0.45 * smoothstep(0.38, 0.62, sea_fbm(uv * 1.7 + 4.0));
+    float limb = 0.75 + 0.25 * n.z;
+    float3 face = float3(1.0, 0.96, 0.88) * seas * limb * (lit * 1.25 + 0.01);
+    return mix(col, face, edge);
+}
+
+// MARK: The picture
+
+static float3 sea_render(float2 position, float2 size, SeaP s) {
+    // Camera: head height above the top of the beach, looking along it and a little down.
+    float2 uv = (position - 0.5 * size) / size.y;
+    float3 ro = float3(0.0, sea_sand(float2(0.0), false) + 2.3, 0.0);
+    float3 fw = normalize(float3(0.0, -0.135, 1.0));
+    float3 rt = normalize(cross(float3(0, 1, 0), fw));
+    float3 up = cross(fw, rt);
+    float3 rd = normalize(fw + (uv.x * rt - uv.y * up) * 0.90);
+    float pixel = 0.90 / size.y;                                  // radians a pixel covers
+
+    // Find the ground or the water.
+    float t = 0.6, hit = -1.0;
+    float above = ro.y + rd.y * t - sea_top((ro + rd * t).xz, s);
+    if (rd.y < 0.09) {
+        for (int i = 0; i < 110; i++) {
+            if (t > 520.0) break;
+            float step = 0.16 + 0.046 * t;
+            float t2 = t + step;
+            float3 p2 = ro + rd * t2;
+            float h2 = p2.y - sea_top(p2.xz, s);
+            if (h2 < 0.0) {
+                float a = t, b = t2;
+                for (int j = 0; j < 7; j++) {
+                    float m = 0.5 * (a + b);
+                    float3 pm = ro + rd * m;
+                    if (pm.y - sea_top(pm.xz, s) < 0.0) b = m; else a = m;
+                }
+                hit = 0.5 * (a + b);
+                break;
+            }
+            t = t2;
+            above = h2;
+            if (rd.y > 0.0 && p2.y > 14.0) break;                // above the dunes: only sky from here
+        }
+        if (hit < 0.0 && rd.y < -0.002) hit = (ro.y - s.level) / -rd.y;   // far water, flat to the horizon
+    }
+
+    float3 ambient = mix(s.horizon, s.zenith, 0.5);
+    if (hit < 0.0) return sea_disc(rd, sea_sky(rd, s, true), s);
+
+    float3 p = ro + rd * hit;
+    float grain = max(hit * pixel, 0.008);
+    float strip = grain / max(-rd.y, 0.07) * 0.45;                // a pixel covers a long strip at a low angle
+    SeaW w = sea_water(p.xz, s, 9, strip);
+    float sandHere = sea_sand(p.xz, true);
+    float film = w.height - sandHere;                             // how deep the water is over the sand
+    float3 col;
+
+    // Sand first: it shows on its own, and through shallow water.
+    float e = max(grain * 1.5, 0.02);
+    float3 ns = normalize(float3(sea_sand(p.xz - float2(e, 0), true) - sea_sand(p.xz + float2(e, 0), true), 2.0 * e,
+                                 sea_sand(p.xz - float2(0, e), true) - sea_sand(p.xz + float2(0, e), true)));
+    float d = dot(p.xz, sea_seaward);
+    // Wet up to where the water recently reached, with a ragged drying edge; glassy where a wave has just left.
+    float washed = s.level + 0.18 + min(0.26 * s.hs * sea_grow(s.period), 0.9);     // the waves themselves wet this far
+    float reach = max(s.wet, washed) + 0.10 * (sea_noise(p.xz * 0.5) - 0.5) + 0.05 * sea_noise(p.xz * 2.7);
+    float wetness = smoothstep(reach + 0.22, reach - 0.06, sandHere);
+    float glassy = smoothstep(washed + 0.1, s.level - 0.05, sandHere);
+    float tone = 0.8 + 0.4 * sea_fbm(p.xz * 0.6);
+    float3 dry = float3(0.15, 0.132, 0.11) * tone;
+    float3 sandCol = mix(dry, dry * float3(0.36, 0.38, 0.42), wetness);
+    // Marram grass on the dunes.
+    float grass = smoothstep(-10.0, -24.0, d) * smoothstep(0.45, 0.62, sea_fbm(p.xz * 0.35 + 9.0));
+    sandCol = mix(sandCol, float3(0.035, 0.05, 0.035), grass);
+    float diffuse = max(dot(ns, s.light), 0.0);
+    float3 sand = sandCol * (s.lightCol * diffuse * 1.5 + ambient * 0.9);
+    {
+        // Wet sand is a dull mirror: the sky and the moon's path lie across it.
+        float3 r = reflect(rd, normalize(ns + float3(0.0, 2.5 * glassy, 0.0)));
+        r.y = abs(r.y);
+        float facing = clamp(dot(ns, -rd), 0.0, 1.0);
+        float mirror = wetness * (0.14 + 0.36 * glassy + 0.6 * pow(1.0 - facing, 3.0)) * (1.0 - grass);
+        float glint = max(dot(r, s.light), 0.0);
+        float sparkle = 0.7 + 0.6 * sea_noise(p.xz * 14.0);
+        sand = mix(sand, sea_sky(r, s, false), clamp(mirror, 0.0, 0.85));
+        sand += s.lightCol * wetness * (1.0 - grass) * sparkle
+              * (pow(glint, 240.0) * (1.6 + 4.0 * glassy) + pow(glint, 28.0) * (0.07 + 0.18 * glassy));
+    }
+
+    if (film > 0.002) {
+        // Water.
+        float c0 = max(grain * 1.5, 0.015);
+        float hx = sea_water(p.xz + float2(c0, 0), s, 9, strip).height - sea_water(p.xz - float2(c0, 0), s, 9, strip).height;
+        float hz = sea_water(p.xz + float2(0, c0), s, 9, strip).height - sea_water(p.xz - float2(0, c0), s, 9, strip).height;
+        float3 n = normalize(float3(-hx, 2.0 * c0, -hz));
+        float facing = clamp(dot(n, -rd), 0.0, 1.0);
+        float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+        float3 r = reflect(rd, n);
+        r.y = abs(r.y);
+        float3 mirror = sea_sky(r, s, false);
+
+        // Light inside the water: deep colour, a green glow through thin crests facing the light,
+        // and the sand showing through where it is shallow.
+        float3 body = s.deep * (0.5 + 0.5 * max(dot(n, s.light), 0.0)) + s.deep * ambient * 2.0;
+        float3 flat = normalize(float3(s.light.x, 0.0, s.light.z));
+        float through = pow(max(dot(rd, flat), 0.0), 3.0) * w.crest * w.crest;
+        body += float3(0.03, 0.16, 0.14) * s.lightCol * through * 0.8;
+        body = mix(sand * float3(0.55, 0.75, 0.8), body, 1.0 - exp(-film * 2.6));
+        col = mix(body, mirror, fresnel);
+        // The face of a wave turned towards you is dark; that is what makes it read as tall.
+        col *= 1.0 - 0.35 * w.crest * smoothstep(0.5, 3.0, s.hs) * (1.0 - fresnel);
+
+        // The glitter path.
+        float glint = max(dot(r, s.light), 0.0);
+        float sparkle = 0.6 + 0.8 * sea_noise(p.xz * 3.1 + s.time * 1.3) * smoothstep(0.5, 0.05, grain);
+        col += s.lightCol * (pow(glint, 520.0) * 26.0 * sparkle + pow(glint, 70.0) * 1.3 + pow(glint, 12.0) * 0.10);
+
+        // White water. Offshore, only the biggest crests whiten. In the surf zone the crest
+        // breaks and leaves a field of foam behind it; at the edge, a bright line and lace on the sand.
+        float lace = sea_fbm(p.xz * 0.55 + float2(s.time * 0.12, -s.time * 0.2));
+        float fine = sea_fbm(p.xz * 2.4 + float2(-s.time * 0.25, s.time * 0.15));
+        float size = smoothstep(0.15, 1.6, s.hs);
+        float offshore = smoothstep(0.75, 0.97, w.crest) * smoothstep(0.40, 0.62, lace) * smoothstep(0.9, 3.2, s.hs) * (1.0 - w.surf);
+        float breaking = w.surf * smoothstep(0.50, 0.85, w.crest) * (0.55 + 0.45 * size);
+        float field = w.surf * w.trail * smoothstep(0.66 - 0.22 * w.trail, 0.82 - 0.18 * w.trail, 0.55 * lace + 0.45 * fine + 0.16)
+                    * (0.35 + 0.65 * size);
+        float edge = smoothstep(0.07 + 0.05 * fine, 0.012, film);
+        float sheet = smoothstep(0.30, 0.0, film) * smoothstep(0.52, 0.68, 0.5 * lace + 0.5 * fine + 0.06) * (0.4 + 0.6 * size);
+        float foam = clamp(offshore + breaking + field + edge + sheet, 0.0, 1.0);
+        float3 white = min((s.lightCol * 0.6 * (0.35 + 0.65 * max(dot(n, s.light), 0.0)) + ambient * 0.95) * (0.7 + 0.45 * fine), float3(1.15));
+        col = mix(col, white, foam * 0.9);
+    } else {
+        col = sand;
+    }
+
+    // Sea haze: the far shore and the far water melt into the horizon.
+    return mix(col, s.horizon * 1.02, 1.0 - exp(-hit * 0.0016));
+}
+
+[[ stitchable ]] half4 moonlitSea(float2 position, half4 color, float2 size, float time,
+                                  float hs, float period, float4 phase, float level, float wet,
+                                  float3 light, float3 lightCol, float3 zenith, float3 horizon, float3 deep,
+                                  float stars, float disc, float3 phaseDir, float exposure) {
+    SeaP s;
+    s.time = time; s.hs = hs; s.period = period; s.phase = phase; s.level = level; s.wet = wet;
+    s.light = normalize(light); s.lightCol = lightCol;
+    s.zenith = zenith; s.horizon = horizon; s.deep = deep;
+    s.stars = stars; s.disc = disc; s.phaseDir = normalize(phaseDir);
+
+    float3 col = sea_render(position, size, s);
+    // Film response, a soft vignette, and a breath of grain so the dark isn't flat.
+    col = 1.0 - exp(-col * exposure);
+    col = pow(col, float3(1.0 / 2.2));
+    float2 v = position / size - 0.5;
+    col *= 1.0 - 0.35 * dot(v, v);
+    col += (sea_hash(position + fract(time) * 91.7) - 0.5) * 0.012;
+    return half4(half3(clamp(col, 0.0, 1.0)), 1.0) * color.a;
+}

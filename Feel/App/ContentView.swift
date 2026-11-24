@@ -53,6 +53,14 @@ struct ContentView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(.thickMaterial)
         }
+        #if DEBUG
+        .task {
+            // Filming and tuning: `-openMoon YES` goes straight to the moon sheet once the forecast is in.
+            guard UserDefaults.standard.bool(forKey: "openMoon") else { return }
+            while model.forecast == nil { try? await Task.sleep(for: .milliseconds(300)) }
+            showMoon = true
+        }
+        #endif
         .sheet(isPresented: $showMoon) {
             if let f = model.forecast {
                 MoonSheet(place: f.place, latitude: f.latitude, longitude: f.longitude, timeZone: f.timeZone)
