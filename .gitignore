@@ -38,3 +38,6 @@ marketing/phoenix-preview/
 marketing/teaser-rain/footage/
 marketing/teaser-rain/out/
 marketing/teaser-rain/shots/
+
+# Raw NASA downloads for the moon (46 MB; art/moon/make_relief.swift says where they come from)
+art/moon/nasa/

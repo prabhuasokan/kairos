@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @State private var model = AppModel()
     @State private var showHelp = false
+    @State private var showMoon = false
     @State private var showPlaces = false
     @State private var showWhy = false
     @State private var showRain = false
@@ -51,6 +52,14 @@ struct ContentView: View {
                 .presentationDetents([.height(490), .large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(.thickMaterial)
+        }
+        .sheet(isPresented: $showMoon) {
+            if let f = model.forecast {
+                MoonSheet(place: f.place, latitude: f.latitude, longitude: f.longitude, timeZone: f.timeZone)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(.black)
+            }
         }
         .sheet(isPresented: $showHelp) {
             HowFeelWorksView(attribution: model.attribution)
@@ -134,6 +143,15 @@ struct ContentView: View {
                     .accessibilityLabel("Back to here and now")
                     .accessibilityHint("Shows your current location at the current time")
                 }
+                // The moon tonight, and the tides it pulls. Wears today's phase.
+                Button { showMoon = true } label: {
+                    Image(systemName: moonSymbol(f))
+                        .font(.subheadline.weight(.semibold))
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .circle)
+                .accessibilityLabel("The moon and tides")
                 // Why is it like this? The forecasters' notes, in plain words.
                 Button { showWhy = true } label: {
                     Text("Why")
@@ -218,6 +236,15 @@ struct ContentView: View {
         .shadow(color: .black.opacity(0.35), radius: 14, y: 2)
         // No animation on the selected hour here: the number and the words switch at once, so
         // turning through several hours never leaves half-faded text. The dial glides on its own.
+    }
+
+    /// The moon's phase right now, as one of the system's eight moon symbols.
+    private func moonSymbol(_ f: Forecast) -> String {
+        let m = MoonMath.moment(at: Date(), latitude: f.latitude, longitude: f.longitude)
+        let names = ["New Moon": "new.moon", "Waxing Crescent": "waxing.crescent", "First Quarter": "first.quarter",
+                     "Waxing Gibbous": "waxing.gibbous", "Full Moon": "full.moon", "Waning Gibbous": "waning.gibbous",
+                     "Last Quarter": "last.quarter", "Waning Crescent": "waning.crescent"]
+        return "moonphase." + (names[m.phaseName] ?? "full.moon")
     }
 
     /// The one number on screen, kept faint so it never competes with the words.

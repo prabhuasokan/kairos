@@ -7,23 +7,32 @@ struct HowFeelWorksView: View {
     /// Present when the forecast is live from Apple Weather.
     var attribution: WeatherAttribution? = nil
     @Environment(\.dismiss) private var dismiss
+    /// The sections that are open. All start folded.
+    @State private var open: Set<String> = []
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 40) {
+                VStack(alignment: .leading, spacing: 32) {
                     intro
-                    section("Six things you feel") {
-                        VStack(spacing: 14) { ForEach(Self.dimensions) { DimensionCard(d: $0) } }
+                    // A table of contents: every part folded to its title and one line until opened.
+                    VStack(alignment: .leading, spacing: 0) {
+                        section("Six things you feel", note: "Warmth, air moisture, wind, sky, wet and sun strength.") {
+                            VStack(spacing: 14) { ForEach(Self.dimensions) { DimensionCard(d: $0) } }
+                        }
+                        section("Words that carry more", note: "When several things combine into one familiar feeling, Kairos uses the word people already say.") {
+                            compounds
+                        }
+                        section("How hard is it raining?",
+                                note: "Rain is measured in millimetres an hour: how deep it would stand on flat ground if none of it drained away.") {
+                            rainScale
+                        }
+                        section("The moon and the sea", note: "A real moon, lit by the real sun. And when the ocean is worth the trip.") {
+                            moonAndSea
+                        }
+                        section("How the words are chosen", note: "Four steps, every hour.") { steps }
+                        Divider().overlay(.white.opacity(0.12))
                     }
-                    section("Words that carry more", note: "When several things combine into one familiar feeling, Kairos uses the word people already say.") {
-                        compounds
-                    }
-                    section("How hard is it raining?",
-                            note: "Rain is measured in millimetres an hour: how deep it would stand on flat ground if none of it drained away.") {
-                        rainScale
-                    }
-                    section("How the words are chosen") { steps }
                     numbersNote
                     sources
                 }
@@ -217,6 +226,102 @@ struct HowFeelWorksView: View {
         }
     }
 
+    // MARK: The moon and the sea
+
+    private struct SeaStep: Identifiable {
+        let id: String
+        let example: String
+        let level: Int
+        let feel: String
+    }
+
+    private static let seaSteps: [SeaStep] = [
+        SeaStep(id: "Still", example: "1 ft every 8 s", level: 0,
+                feel: "Barely moving. A lake with a tide."),
+        SeaStep(id: "Lapping", example: "2 ft every 9 s", level: 1,
+                feel: "Small, tidy waves folding onto the sand."),
+        SeaStep(id: "Rolling", example: "4 ft every 13 s", level: 2,
+                feel: "Steady lines of swell. An ordinary good day on an open coast."),
+        SeaStep(id: "Dancing", example: "7 ft every 14 s", level: 3,
+                feel: "Spray off the rocks, and a boom you hear before you see the water."),
+        SeaStep(id: "Thundering", example: "13 ft every 18 s", level: 4,
+                feel: "The whole shore shakes. Rare, and best watched from well back."),
+    ]
+
+    private var moonAndSea: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            card("The moon is the real one",
+                 "It is not a drawing. It is NASA's map of the actual surface, photographed from orbit, wrapped around a sphere and lit from wherever the sun truly is at that minute. It tilts the way it hangs in your own sky, so a crescent lies on its back near the equator and stands upright further north.")
+            card("Why the craters have depth",
+                 "The same spacecraft measured the height of the ground with a laser, billions of times. Kairos uses those heights, so crater walls and mountains catch the light or fall dark. Look along the line between day and night, where the sun sits low. A full moon looks flat because the sun is right behind you. The real one does too. The slopes are leaned to twice their true steepness so they read at the size of a phone.")
+
+            Text("Reading the waves")
+                .font(.system(.title3, design: .serif))
+                .padding(.top, 10)
+            card("13 ft waves every 18 s",
+                 "Two numbers describe the sea. The first is height: how tall the bigger waves stand, trough to crest, out past the breakers. The second is the gap: the seconds between one crest and the next.\n\nThe gap matters more than it sounds. Waves a few seconds apart are local chop, raised by today's wind. Waves fifteen or more seconds apart were born in a storm far away, sometimes a hurricane a thousand miles off, and each one moves a great deal more water. Six feet every 7 seconds is a bumpy day. Six feet every 17 seconds shakes the beach.")
+            ForEach(Self.seaSteps) { r in
+                HStack(alignment: .top, spacing: 12) {
+                    Capsule()
+                        .fill(Color.cyan.opacity(0.25 + 0.18 * Double(r.level)))
+                        .frame(width: 4, height: 44)
+                        .padding(.top, 3)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(r.id).font(.system(.title3, design: .serif))
+                            Spacer(minLength: 8)
+                            Text(r.example)
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Text(r.feel)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text("The word comes from height times height times gap. Double the height and it counts four times over; a longer gap lifts it again. For right now the numbers are measured by the nearest ocean buoy. For the week ahead they are the Weather Service's forecast. Both describe the open water: at the shore, waves rear up and break taller.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Reading the tide")
+                .font(.system(.title3, design: .serif))
+                .padding(.top, 10)
+            card("Why the water rises",
+                 "The moon pulls the ocean into a bulge, and the Earth turns beneath it. Most coasts get two high tides and two lows a day. Heights are in feet above the average of each day's lowest low.")
+            card("King tide",
+                 "At full moon and new moon, the sun and moon pull in a line and the highs run higher. A few times a year the moon is also at its closest to us, and the highs run higher still. Kairos looks at a full year of tides for your nearest station, about 700 high tides, and calls the twenty highest king tides.")
+            card("Above the tide table",
+                 "The tide table knows only the moon and the sun. Storms, low pressure and onshore wind pile extra water against the coast. Kairos compares the live water gauge with the table and tells you the difference. That gap is what a storm is adding.")
+            card("Best moment",
+                 "When the waves are Rolling or bigger, the show is best near the day's highest tide in daylight: the water reaches furthest up the shore just as the swell arrives. A king tide under a Thundering swell is the ocean at its most dramatic.")
+
+            Text("The sea shows for United States coasts for now, within about 50 miles of a tide station. Official warnings are there too, folded away at the bottom of the card.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func card(_ title: String, _ body: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(.title3, design: .serif))
+            Text(body)
+                .font(.system(.subheadline, design: .serif))
+                .foregroundStyle(.primary.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white.opacity(0.06), in: .rect(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.08)))
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: Steps
 
     private var steps: some View {
@@ -289,7 +394,7 @@ struct HowFeelWorksView: View {
             Text("Built on")
                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 .textCase(.uppercase).tracking(0.6)
-            Text("Steadman's apparent temperature  ·  NWS wind chill  ·  the dew-point comfort scale  ·  the Beaufort wind scale  ·  the Kasten–Czeplak cloud model for sunlight  ·  forecasts from Apple Weather")
+            Text("Steadman's apparent temperature  ·  NWS wind chill  ·  the dew-point comfort scale  ·  the Beaufort wind scale  ·  the Kasten–Czeplak cloud model for sunlight  ·  forecasts from Apple Weather  ·  the moon's surface and heights from NASA's Lunar Reconnaissance Orbiter  ·  tides, water gauges and buoys from NOAA  ·  wave forecasts from the National Weather Service")
                 .font(.footnote).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let attribution {
@@ -301,15 +406,40 @@ struct HowFeelWorksView: View {
 
     // MARK: Helpers
 
-    private func section<Content: View>(_ title: String, note: String? = nil,
+    /// A section that folds to its title and one line. Tap to open.
+    private func section<Content: View>(_ title: String, note: String,
                                         @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(title).font(.system(.title2, design: .serif))
-            if let note {
-                Text(note).font(.subheadline).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        let isOpen = open.contains(title)
+        return VStack(alignment: .leading, spacing: 0) {
+            Divider().overlay(.white.opacity(0.12))
+            Button {
+                withAnimation(.snappy(duration: 0.3)) {
+                    if isOpen { open.remove(title) } else { open.insert(title) }
+                }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(title).font(.system(.title2, design: .serif))
+                        Text(note).font(.subheadline).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(isOpen ? 180 : 0))
+                }
+                .padding(.vertical, 18)
+                .contentShape(Rectangle())
             }
-            content()
+            .buttonStyle(.plain)
+            .accessibilityHint(isOpen ? "Folds this section" : "Opens this section")
+            if isOpen {
+                content()
+                    .padding(.bottom, 26)
+                    .transition(.opacity)
+            }
         }
     }
 }

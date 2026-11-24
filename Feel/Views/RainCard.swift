@@ -317,7 +317,7 @@ enum IslandCycle {
                     st.ahead = 0
                     st.reminderAt = nil
                 }
-                try? await Task.sleep(for: .seconds(0.9))
+                try? await Task.sleep(for: .seconds(2.4))   // long enough for the island to settle and be read
             }
         }
         app.endBackgroundTask(task)
