@@ -13,6 +13,7 @@ struct SeaScene: View {
     let wetMetres: Double              // how high the water recently reached: the wet mark on the rocks
     let moon: MoonMoment
     let sunAltitude: Double            // degrees
+    var sound = false                  // play the sea as well as draw it
 
     @State private var motion = SeaMotion()
     private let start = Date()
@@ -22,6 +23,7 @@ struct SeaScene: View {
             let look = SeaLook(moon: moon, sunAltitude: sunAltitude)
             let m = motion.step(to: timeline.date, hs: swell?.metres ?? 0.6, period: swell?.seconds ?? 9,
                                 level: tideMetres, wet: wetMetres)
+            let _ = sound ? SeaSound.shared.follow(hs: m.hs, period: m.period) : ()
             Rectangle()
                 .fill(.black)
                 .visualEffect { content, proxy in
@@ -127,3 +129,28 @@ struct SeaLook {
         exposure = Float(1.1 + (1 - day) * (0.5 + 1.6 * (1 - moonlight)))
     }
 }
+
+#if DEBUG
+/// Filming (`-seaFull YES -seaFilmHours 7.5`): nothing but the sea, edge to edge, at a calm staged
+/// size, lit for the chosen hour. The teaser opens on this before pulling back to the app.
+struct SeaFullFilm: View {
+    let latitude: Double
+    let longitude: Double
+    @State private var tides: Tides?
+    private let date: Date = {
+        let d = UserDefaults.standard
+        return Date().addingTimeInterval((d.object(forKey: "seaFilmHours") == nil ? 8 : d.double(forKey: "seaFilmHours")) * 3600)
+    }()
+
+    var body: some View {
+        SeaScene(swell: Swell(metres: 0.6, seconds: 9, fromDegrees: 270),
+                 tideMetres: (tides?.height(at: date) ?? 4) * 0.3048, wetMetres: ((tides?.height(at: date) ?? 4) + 1.5) * 0.3048,
+                 moon: MoonMath.moment(at: date, latitude: latitude, longitude: longitude),
+                 sunAltitude: SolarPosition.elevation(at: date, latitude: latitude, longitude: longitude))
+            .ignoresSafeArea()
+            .statusBarHidden()
+            .persistentSystemOverlays(.hidden)
+            .task { tides = try? await Ocean.tides(latitude: latitude, longitude: longitude) }
+    }
+}
+#endif

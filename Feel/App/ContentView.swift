@@ -4,6 +4,7 @@ struct ContentView: View {
     @State private var model = AppModel()
     @State private var showHelp = false
     @State private var showMoon = false
+    @State private var showSeaFull = false
     @State private var showPlaces = false
     @State private var showWhy = false
     @State private var showRain = false
@@ -56,9 +57,12 @@ struct ContentView: View {
         #if DEBUG
         .task {
             // Filming and tuning: `-openMoon YES` goes straight to the moon sheet once the forecast is in.
-            guard UserDefaults.standard.bool(forKey: "openMoon") else { return }
+            guard UserDefaults.standard.bool(forKey: "openMoon") || UserDefaults.standard.bool(forKey: "seaFull") else { return }
             while model.forecast == nil { try? await Task.sleep(for: .milliseconds(300)) }
-            showMoon = true
+            if UserDefaults.standard.bool(forKey: "seaFull") { showSeaFull = true } else { showMoon = true }
+        }
+        .fullScreenCover(isPresented: $showSeaFull) {
+            if let f = model.forecast { SeaFullFilm(latitude: f.latitude, longitude: f.longitude) }
         }
         #endif
         .sheet(isPresented: $showMoon) {

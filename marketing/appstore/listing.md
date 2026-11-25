@@ -56,6 +56,18 @@ weather,forecast,feels like,rain,temperature,humidity,wind,minimal,painting,NWS,
 
 ## What's New
 
+### 1.3
+
+The moon and the sea.
+
+- Tap the moon at the top to see tonight's moon, drawn from NASA's maps of its surface: its phase, and when it rises and sets.
+- Turn the dial to see the moon on any day ahead, and when the next full and new moons come.
+- By the sea, Kairos tells you what the ocean is doing, in one word from Still to Thundering: how big the swell is and how often it comes, the tide, and the year's highest king tides.
+- A live picture of the sea under tonight's moon, with the sound of the waves if you want it.
+- The ? screen now explains the moon and the sea, in sections you can open and close.
+
+Tides and swell come from NOAA and the National Weather Service, so the sea is for US coasts for now.
+
 ### 1.2.1
 
 Small fixes to the rain on your lock screen.

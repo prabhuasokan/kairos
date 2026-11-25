@@ -15,7 +15,29 @@ struct MoonSheet: View {
     @State private var seaChecked = false
     @State private var day = DayFacts()
     @State private var showWarnings = false
+    /// Off until asked for; remembered after that.
+    @AppStorage("seaSound") private var seaSound = false
+    @Environment(\.scenePhase) private var scenePhase
 
+    /// Filming (`-moonOnly YES`): just the moon, its dial and its card.
+    private var moonOnly: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "moonOnly")
+        #else
+        false
+        #endif
+    }
+    /// Filming (`-seaFilm YES`): the sheet runs a set piece by itself (see the task below). While
+    /// `filmStage` is set the sea shows a staged size (0 lapping, 1 rolling, 2 dancing), not the forecast.
+    @State private var filmStage: Int?
+    @State private var filmKing = false
+    private var seaFilm: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "seaFilm")
+        #else
+        false
+        #endif
+    }
     private var date: Date { now.addingTimeInterval(hours * 3600) }
     private var atNow: Bool { abs(hours) < 0.26 }
     private var calendar: Calendar {
@@ -34,9 +56,11 @@ struct MoonSheet: View {
 
     var body: some View {
         let moon = MoonMath.moment(at: date, latitude: latitude, longitude: longitude)
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 0) {
                 header
+                    .id("top")
                 MoonGlobe(moment: moon)
                     .frame(width: 252, height: 252)
                     .padding(.top, 6)
@@ -54,16 +78,21 @@ struct MoonSheet: View {
                 moonCard(moon)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                seaSection
-                    .padding(.horizontal, 16)
-                    .padding(.top, 22)
+                if !moonOnly {
+                    seaSection
+                        .padding(.horizontal, 16)
+                        .padding(.top, 22)
+                        .id("sea")
+                }
                 Text(credit)
                     .font(.caption2)
                     .foregroundStyle(.white.opacity(0.35))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 14)
+                    .opacity(moonOnly ? 0 : 1)
             }
+            .padding(.bottom, seaFilm ? 520 : 0)      // room to scroll the sea to the top of the sheet
         }
         .scrollBounceBehavior(.basedOnSize)
         .foregroundStyle(.white)
@@ -75,11 +104,82 @@ struct MoonSheet: View {
             #if DEBUG
             // Filming and tuning: `-moonHours 38` opens the sheet that many hours from now.
             if UserDefaults.standard.object(forKey: "moonHours") != nil { hours = UserDefaults.standard.double(forKey: "moonHours") }
+            // (A negative number can't be passed as a launch argument, hence a second name for going back.)
+            if UserDefaults.standard.object(forKey: "moonHoursBack") != nil { hours = -UserDefaults.standard.double(forKey: "moonHoursBack") }
+            // Filming: `-moonSweepTo 173,271,355 -moonSweepSeconds 5 -moonSweepPause 3.5 -moonSweepDelay 4`
+            // turns the dial by itself: easing to each of those hours-from-now in turn, resting at each.
+            if let list = UserDefaults.standard.string(forKey: "moonSweepTo") {
+                let d = UserDefaults.standard
+                let stops = list.split(separator: ",").compactMap { Double($0) }
+                let seconds = max(d.double(forKey: "moonSweepSeconds"), 1)
+                let wait = d.double(forKey: "moonSweepDelay"), pause = d.double(forKey: "moonSweepPause")
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(wait))
+                    for to in stops {
+                        let from = hours, began = Date()
+                        while true {
+                            let t = min(Date().timeIntervalSince(began) / seconds, 1)
+                            let eased = t * t * t * (t * (t * 6 - 15) + 10)
+                            hours = from + (to - from) * eased
+                            if t >= 1 { break }
+                            try? await Task.sleep(for: .milliseconds(8))
+                        }
+                        try? await Task.sleep(for: .seconds(pause))
+                    }
+                }
+            }
             #endif
             sea = await Ocean.sea(latitude: latitude, longitude: longitude)
             seaChecked = true
+            #if DEBUG
+            if seaFilm { await film(proxy) }
+            #endif
+        }
         }
     }
+
+    #if DEBUG
+    /// The set piece for the sea teaser, run once the sea's data is in:
+    /// the sea card in view at a calm (staged) sea; up to the moon, which spins from waxing gibbous
+    /// through new and round to waxing gibbous again; back down to the sea, which steps up
+    /// lapping, rolling, dancing, and then the real forecast for the chosen hour; last, the king tide lit.
+    ///   -seaFilm YES -seaFilmHours 7.5 -seaFilmAt 6     (hours from now for the sea; seconds to wait before starting)
+    @MainActor private func film(_ proxy: ScrollViewProxy) async {
+        let d = UserDefaults.standard
+        let seaHours = d.object(forKey: "seaFilmHours") == nil ? 8 : d.double(forKey: "seaFilmHours")
+        func wait(_ s: Double) async { try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
+        filmStage = 0
+        hours = seaHours
+        await wait(0.6)
+        proxy.scrollTo("sea", anchor: .top)
+        await wait(d.double(forKey: "seaFilmAt"))
+        // The piece starts here.
+        await wait(4.0)
+        hours = -30                                                  // Monday afternoon: waxing gibbous
+        withAnimation(.easeInOut(duration: 0.9)) { proxy.scrollTo("top", anchor: .top) }
+        await wait(1.2)
+        let from = hours, to = 672.0, seconds = 4.5, began = Date()   // four weeks on: waxing gibbous again
+        while true {
+            let t = min(Date().timeIntervalSince(began) / seconds, 1)
+            hours = from + (to - from) * (t * t * t * (t * (t * 6 - 15) + 10))
+            if t >= 1 { break }
+            await wait(0.008)
+        }
+        await wait(0.6)
+        withAnimation(.easeInOut(duration: 0.9)) { proxy.scrollTo("sea", anchor: .top) }
+        await wait(0.15)
+        hours = seaHours
+        await wait(0.95)
+        await wait(1.2)
+        filmStage = 1
+        await wait(2.4)
+        filmStage = 2
+        await wait(2.6)
+        filmStage = nil                                              // the real forecast for that hour
+        await wait(1.6)
+        filmKing = true
+    }
+    #endif
 
     private var header: some View {
         HStack {
@@ -153,6 +253,10 @@ struct MoonSheet: View {
 
     /// The waves at the chosen moment: the buoy for right now, the forecast for other times.
     private var swell: (swell: Swell, source: String)? {
+        if let stage = filmStage {
+            let staged: [(Double, Double)] = [(0.6, 9), (1.2, 13), (2.1, 14)]
+            return (Swell(metres: staged[stage].0, seconds: staged[stage].1, fromDegrees: 270), "")
+        }
         if atNow, let b = sea.buoy {
             return (b.swell, "Measured now at buoy \(b.id), \(Int((b.kilometresAway * 0.621).rounded())) mi out.")
         }
@@ -175,8 +279,27 @@ struct MoonSheet: View {
                     SeaScene(swell: swell?.swell, tideMetres: (tides.height(at: date) ?? 0) * 0.3048,
                              wetMetres: recentHighWater(tides) * 0.3048,
                              moon: MoonMath.moment(at: date, latitude: latitude, longitude: longitude),
-                             sunAltitude: SolarPosition.elevation(at: date, latitude: latitude, longitude: longitude))
+                             sunAltitude: SolarPosition.elevation(at: date, latitude: latitude, longitude: longitude),
+                             sound: seaSound)
                         .frame(height: 230)
+                        .overlay(alignment: .topTrailing) {
+                            Button { seaSound.toggle() } label: {
+                                Image(systemName: seaSound ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                                    .font(.footnote.weight(.semibold))
+                                    .frame(width: 34, height: 34)
+                                    .background(.black.opacity(0.35), in: .circle)
+                            }
+                            .buttonStyle(.plain)
+                            .padding(10)
+                            .accessibilityLabel(seaSound ? "Turn the sea's sound off" : "Hear the sea")
+                        }
+                        .onAppear { if seaSound { SeaSound.shared.start() } }
+                        .onDisappear { SeaSound.shared.stop() }
+                        .onChange(of: seaSound) { _, on in if on { SeaSound.shared.start() } else { SeaSound.shared.stop() } }
+                        .onChange(of: scenePhase) { _, phase in
+                            guard seaSound else { return }
+                            if phase == .active { SeaSound.shared.start() } else { SeaSound.shared.stop() }
+                        }
                     swellRow
                     ForEach(sea.storms) { s in
                         line
@@ -188,10 +311,12 @@ struct MoonSheet: View {
                         line
                         row(symbol: "crown.fill", tint: .yellow, title: "King tide",
                             detail: "Among the highest tides of the year: \(feet(king.feet)).", value: clock(king.at))
+                            .background(Color.yellow.opacity(filmKing ? 0.14 : 0))
+                            .animation(.easeInOut(duration: 0.7), value: filmKing)
                     }
                     line
                     tideRow(tides)
-                    if let best = bestMoment(tides) {
+                    if filmStage == nil, let best = bestMoment(tides) {
                         line
                         row(symbol: "sparkles", tint: .yellow, title: "Best moment", detail: best.detail, value: best.value)
                     }

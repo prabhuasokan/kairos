@@ -187,8 +187,11 @@ static float3 sea_render(float2 position, float2 size, SeaP s) {
     float3 fw = normalize(float3(0.0, -0.06, 1.0));
     float3 rt = normalize(cross(float3(0, 1, 0), fw));
     float3 up = cross(fw, rt);
-    float3 rd = normalize(fw + (uv.x * rt - uv.y * up) * 0.78);
-    float pixel = 0.78 / size.y;                                  // radians a pixel covers
+    // The card is wide; filling a whole portrait screen, the view opens out so the stack, the moon
+    // and its path on the water all stay in the picture.
+    float fov = 0.78 * clamp(1.25 * size.y / size.x, 1.0, 2.05);
+    float3 rd = normalize(fw + (uv.x * rt - uv.y * up) * fov);
+    float pixel = fov / size.y;                                   // radians a pixel covers
 
     float reach = s.hs * 1.8 + 0.6;                              // the tallest the water gets
     float crest = 0.0;
