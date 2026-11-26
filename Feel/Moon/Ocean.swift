@@ -201,13 +201,21 @@ enum Ocean {
     }()
 
     /// Everything, gathered side by side. Each part fails on its own without taking the rest down.
+    ///
+    /// The sea shown is the open coast, not the nearest tidal water: from Manhattan that's an ocean
+    /// beach on Long Island, not the East River. The wave buoy shows where the open sea is, so of the
+    /// tide stations within reach, the one nearest that buoy (with a little weight on being near
+    /// you) is taken as the beach, and the tide, gauge and warnings are all read there.
     static func sea(latitude: Double, longitude: Double) async -> Sea {
-        async let tides = try? tides(latitude: latitude, longitude: longitude)
-        async let surge = try? surge(latitude: latitude, longitude: longitude)
         async let buoy = try? buoy(latitude: latitude, longitude: longitude)
-        async let alerts = try? alerts(latitude: latitude, longitude: longitude)
         async let storms = try? storms(latitude: latitude, longitude: longitude)
-        var sea = Sea(tides: await tides ?? nil, surge: await surge ?? nil, buoy: await buoy ?? nil,
+        let b = await buoy ?? nil
+        let beach = try? await beach(latitude: latitude, longitude: longitude, buoy: b)
+        let at = beach.map { ($0.0.lat, $0.0.lng) } ?? (latitude, longitude)
+        async let tides: Tides? = beach == nil ? nil : try? tides(at: beach!.0, kilometresAway: beach!.1)
+        async let surge = try? surge(latitude: at.0, longitude: at.1)
+        async let alerts = try? alerts(latitude: at.0, longitude: at.1)
+        var sea = Sea(tides: await tides, surge: await surge ?? nil, buoy: b,
                       alerts: await alerts ?? [], storms: await storms ?? [])
         // The wave forecast is asked for out at sea (at the buoy), where the forecasters make one.
         if sea.tides != nil, let b = sea.buoy {
@@ -250,10 +258,27 @@ enum Ocean {
         "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?application=Kairos&datum=MLLW&time_zone=gmt&units=english&format=json&" + query
     }
 
+    /// The tide station that stands for "the sea" here. With a wave buoy, the station within reach
+    /// that is nearest the buoy, counting half the distance from you as well, so a beach facing the
+    /// open sea wins over a river or a back bay. Without one, simply the nearest station. Nil when
+    /// the place is too far from the sea (or outside the United States).
+    private static func beach(latitude: Double, longitude: Double, buoy: Buoy?) async throws -> (StationList.Station, Double)? {
+        guard let b = buoy else { return try await nearest("tidepredictions", latitude: latitude, longitude: longitude) }
+        let all = try await stations("tidepredictions")
+        let score = { (s: StationList.Station) in km(s.lat, s.lng, b.latitude, b.longitude) + 0.5 * km(latitude, longitude, s.lat, s.lng) }
+        guard let best = all.filter({ km(latitude, longitude, $0.lat, $0.lng) <= reachKm }).min(by: { score($0) < score($1) })
+        else { return nil }
+        return (best, km(latitude, longitude, best.lat, best.lng))
+    }
+
     /// Highs and lows at the nearest station, half a year either side of today. Nil when the
     /// place is too far from the sea (or outside the United States).
     static func tides(latitude: Double, longitude: Double) async throws -> Tides? {
         guard let (near, away) = try await nearest("tidepredictions", latitude: latitude, longitude: longitude) else { return nil }
+        return try await tides(at: near, kilometresAway: away)
+    }
+
+    private static func tides(at near: StationList.Station, kilometresAway away: Double) async throws -> Tides? {
         struct Predictions: Decodable {
             struct P: Decodable { let t: String; let v: String; let type: String }
             let predictions: [P]

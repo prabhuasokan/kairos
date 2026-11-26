@@ -56,6 +56,13 @@ weather,forecast,feels like,rain,temperature,humidity,wind,minimal,painting,NWS,
 
 ## What's New
 
+### 1.3.1
+
+The sea, from the real coast.
+
+- The sea card now shows the nearest beach that faces the open ocean, not the nearest river or harbour. From Manhattan that's Point Lookout on Long Island; from San Francisco, Ocean Beach.
+- The tide, the king tides and the coastal warnings all come from that beach, and the card says how far away it is.
+
 ### 1.3
 
 The moon and the sea.

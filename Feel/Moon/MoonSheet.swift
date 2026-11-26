@@ -268,7 +268,9 @@ struct MoonSheet: View {
     private var seaSection: some View {
         if let tides = sea.tides {
             VStack(alignment: .leading, spacing: 8) {
-                Text("THE SEA · \(tides.station.uppercased())")
+                // Where the sea is read: the open-coast beach, and how far it is when it isn't right here.
+                Text("THE SEA · \(tides.station.uppercased())"
+                     + (tides.kilometresAway > 5 ? " · \(Int((tides.kilometresAway * 0.621).rounded())) MI" : ""))
                     .font(.caption2.weight(.semibold))
                     .tracking(0.8)
                     .foregroundStyle(.white.opacity(0.45))
